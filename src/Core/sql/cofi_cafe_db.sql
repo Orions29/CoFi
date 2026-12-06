@@ -1,34 +1,83 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
+-- MariaDB dump 10.19  Distrib 10.4.32-MariaDB, for Win64 (AMD64)
 --
--- Host: 127.0.0.1
--- Waktu pembuatan: 22 Nov 2025 pada 16.11
--- Versi server: 10.4.32-MariaDB
--- Versi PHP: 8.4.14
-
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
-
+-- Host: localhost    Database: cofi_cafe_db
+-- ------------------------------------------------------
+-- Server version	10.4.32-MariaDB
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
 /*!40101 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
--- Database: `cofi_cafe_db`
+-- Table structure for table `cafe_categories`
 --
 
--- --------------------------------------------------------
-
---
--- Struktur dari tabel `cafes`
---
-
-CREATE TABLE `cafes` (
+DROP TABLE IF EXISTS `cafe_categories`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `cafe_categories` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `cafe_id` int(11) NOT NULL,
+  `category_name` varchar(50) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `cafe_id` (`cafe_id`),
+  CONSTRAINT `cafe_categories_ibfk_1` FOREIGN KEY (`cafe_id`) REFERENCES `cafes` (`cafe_id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=217 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `cafe_categories`
+--
+
+LOCK TABLES `cafe_categories` WRITE;
+/*!40000 ALTER TABLE `cafe_categories` DISABLE KEYS */;
+INSERT INTO `cafe_categories` VALUES (45,14,'productivity'),(46,14,'social space'),(47,14,'roastery'),(48,14,'live music'),(49,14,'outdoor seating'),(50,15,'social space'),(51,16,'social space'),(52,17,'social space'),(53,18,'social space'),(54,18,'roastery'),(57,20,'social space'),(58,21,'social space'),(59,22,'social space'),(60,22,'roastery'),(61,23,'social space'),(62,23,'roastery'),(63,24,'social space'),(64,24,'roastery'),(65,25,'social space'),(66,26,'social space'),(67,26,'roastery'),(68,27,'social space'),(69,27,'roastery'),(70,28,'social space'),(71,28,'roastery'),(72,29,'social space'),(73,29,'roastery'),(74,30,'social space'),(75,30,'roastery'),(76,31,'social space'),(77,31,'roastery'),(78,32,'social space'),(79,32,'roastery'),(80,33,'social space'),(81,33,'roastery'),(82,34,'social space'),(83,34,'roastery'),(84,35,'social space'),(85,35,'roastery'),(86,36,'social space'),(87,36,'roastery'),(88,37,'social space'),(89,37,'roastery'),(90,38,'social space'),(91,38,'roastery'),(92,39,'social space'),(93,39,'roastery'),(94,40,'social space'),(95,40,'productivity'),(96,41,'social space'),(97,42,'social space'),(98,42,'productivity'),(99,43,'social space'),(100,43,'productivity'),(101,44,'social space'),(102,45,'social space'),(103,45,'roastery'),(104,46,'social space'),(105,46,'productivity'),(106,47,'social space'),(107,48,'social space'),(108,49,'social space'),(109,50,'social space'),(110,50,'roastery'),(111,51,'social space'),(112,51,'productivity'),(113,52,'social space'),(114,52,'roastery'),(115,52,'productivity'),(116,53,'social space'),(117,53,'productivity'),(118,54,'social space'),(119,54,'roastery'),(120,55,'social space'),(121,56,'social space'),(122,56,'roastery'),(123,57,'social space'),(124,57,'productivity'),(125,58,'social space'),(126,59,'social space'),(127,59,'productivity'),(128,60,'social space'),(129,60,'productivity'),(130,61,'social space'),(131,61,'productivity'),(132,62,'social space'),(133,62,'roastery'),(134,63,'social space'),(135,64,'social space'),(136,64,'productivity'),(137,65,'social space'),(138,66,'social space'),(139,67,'social space'),(140,67,'productivity'),(141,68,'social space'),(142,68,'roastery'),(143,69,'social space'),(144,70,'social space'),(145,70,'productivity'),(146,71,'social space'),(147,72,'social space'),(148,72,'productivity'),(149,73,'social space'),(150,73,'productivity'),(151,74,'social space'),(152,74,'roastery'),(153,74,'productivity'),(154,75,'social space'),(155,75,'productivity'),(156,76,'social space'),(157,76,'productivity'),(158,77,'social space'),(159,77,'productivity'),(160,78,'social space'),(161,78,'productivity'),(162,79,'social space'),(163,79,'roastery'),(164,80,'social space'),(165,80,'roastery'),(166,81,'social space'),(167,81,'roastery'),(168,82,'social space'),(169,82,'roastery'),(170,83,'social space'),(171,84,'social space'),(172,85,'social space'),(173,86,'social space'),(174,87,'social space'),(175,88,'social space'),(176,89,'social space'),(177,90,'social space'),(178,91,'social space'),(179,92,'social space'),(180,93,'social space'),(181,94,'social space'),(182,95,'social space'),(183,96,'social space'),(184,97,'social space'),(185,98,'social space'),(186,98,'roastery'),(187,99,'social space'),(188,99,'roastery'),(189,100,'social space'),(190,101,'social space'),(191,102,'social space'),(192,103,'social space'),(193,104,'social space'),(194,105,'social space'),(195,106,'social space'),(196,106,'productivity'),(197,107,'social space'),(198,107,'productivity'),(199,108,'social space'),(200,108,'productivity'),(201,109,'social space'),(202,109,'productivity'),(203,110,'social space'),(204,110,'productivity'),(205,111,'social space'),(206,111,'productivity'),(207,112,'social space'),(208,112,'roastery'),(209,112,'productivity'),(210,113,'social space'),(211,113,'roastery'),(212,113,'productivity'),(213,114,'social space'),(214,114,'roastery'),(215,114,'productivity'),(216,115,'social space');
+/*!40000 ALTER TABLE `cafe_categories` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `cafe_photos`
+--
+
+DROP TABLE IF EXISTS `cafe_photos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `cafe_photos` (
+  `photo_id` int(11) NOT NULL AUTO_INCREMENT,
+  `cafe_id` int(11) NOT NULL,
+  `file_path` varchar(255) NOT NULL,
+  PRIMARY KEY (`photo_id`),
+  KEY `cafe_id` (`cafe_id`),
+  CONSTRAINT `cafe_photos_ibfk_1` FOREIGN KEY (`cafe_id`) REFERENCES `cafes` (`cafe_id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `cafe_photos`
+--
+
+LOCK TABLES `cafe_photos` WRITE;
+/*!40000 ALTER TABLE `cafe_photos` DISABLE KEYS */;
+INSERT INTO `cafe_photos` VALUES (6,14,'/uploads/cafe_image/cafe_6921d1197ebbf7.17869995.webp');
+/*!40000 ALTER TABLE `cafe_photos` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `cafes`
+--
+
+DROP TABLE IF EXISTS `cafes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `cafes` (
+  `cafe_id` int(11) NOT NULL AUTO_INCREMENT,
   `cafe_name` varchar(100) NOT NULL,
   `cafe_email` varchar(100) DEFAULT NULL,
   `latitude` decimal(17,15) DEFAULT NULL,
@@ -38,221 +87,88 @@ CREATE TABLE `cafes` (
   `price_max` decimal(10,2) DEFAULT NULL,
   `price_avg` decimal(10,2) DEFAULT NULL,
   `rating` decimal(2,1) DEFAULT 0.0,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`cafe_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=116 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data untuk tabel `cafes`
+-- Dumping data for table `cafes`
 --
 
-INSERT INTO `cafes` (`cafe_id`, `cafe_name`, `cafe_email`, `latitude`, `longitude`, `cafe_description`, `price_min`, `price_max`, `price_avg`, `rating`, `created_at`) VALUES
-(14, 'Nyore Coffee & Space', 'nyore@cofi.cafe', -7.785205237626065, 110.366595105744650, 'Sangat Well Ini cafenya well banget', 8000.00, 7500.00, 8500.00, NULL, '2025-11-22 15:04:57');
-
--- --------------------------------------------------------
-
---
--- Struktur dari tabel `cafe_categories`
---
-
-CREATE TABLE `cafe_categories` (
-  `id` int(11) NOT NULL,
-  `cafe_id` int(11) NOT NULL,
-  `category_name` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+LOCK TABLES `cafes` WRITE;
+/*!40000 ALTER TABLE `cafes` DISABLE KEYS */;
+INSERT INTO `cafes` VALUES (14,'Nyore Coffee & Space','nyore@cofi.cafe',-7.785205237626065,110.366595105744650,'Kafe modern dengan sentuhan nostalgia khas Jogja di kawasan strategis dekat Tugu, Jl. Margo Utomo No. 79. Menyediakan area indoor ber-AC dan outdoor yang luas, Wi-Fi kencang, serta banyak stopkontak sehingga nyaman untuk WFC maupun bersantai menikmati sore dengan menu andalan Milk Brew Series dan Nasi Kucing.',15000.00,58000.00,36500.00,NULL,'2025-11-22 15:04:57'),(15,'SENOR POOL AND CAFE, Yogyakarta','senorpoolandcafeyogy@osm.cofi.cafe',-7.726775500000000,110.399859000000000,'Kafe sekaligus arena biliar bergaya modern di Jalan Kaliurang, Sleman. Cocok untuk nongkrong santai bersama teman sambil bermain pool, menikmati aneka kopi, minuman segar, dan camilan di ruang yang luas.',20000.00,65000.00,42500.00,4.9,'2026-12-06 09:46:38'),(16,'Angkringan KR Yogyakarta','angkringankryogyakar@osm.cofi.cafe',-7.785619000000000,110.366812800000000,'Angkringan legendaris di halaman depan kantor Kedaulatan Rakyat, Jalan P. Mangkubumi, tak jauh dari Tugu Jogja. Menjadi tempat berkumpul favorit lintas kalangan dengan sajian khas nasi kucing, aneka sate, gorengan hangat, serta teh dan kopi.',3000.00,10000.00,6500.00,4.1,'2026-12-06 09:46:38'),(17,'Warunk Upnormal Yogyakarta','warunkupnormalyogyak@osm.cofi.cafe',-7.765481300000000,110.410518700000000,'Kafe modern di kawasan Seturan Raya, Sleman yang populer di kalangan mahasiswa untuk nongkrong santai. Dilengkapi fasilitas Wi-Fi, board games, serta menu andalan olahan mi instan kekinian, roti bakar, kopi, dan susu.',12000.00,45000.00,28500.00,4.1,'2026-12-06 09:46:38'),(18,'Kopi Johar, Kedai Kopi Yogyakarta','kopijoharkedaikopiyo@osm.cofi.cafe',-7.774498100000000,110.395126500000000,'Kedai kopi lokal yang akrab dan nyaman di Jalan Beo, Sleman, digemari untuk nugas maupun diskusi santai. Menawarkan Wi-Fi stabil, suasana tenang, serta menu andalan Kopi Susu Johar dengan harga ramah di kantong.',15000.00,32000.00,23500.00,4.0,'2026-12-06 09:46:38'),(20,'Ngoopsky Street Coffee Sleman Yogyakarta','ngoopskystreetcoffee@osm.cofi.cafe',-7.762009000000000,110.370398300000000,'Kedai kopi berkonsep street coffee di kawasan Pogung Kidul, Sleman yang dekat dengan lingkungan kampus. Menyajikan racikan kopi susu kekinian dan minuman segar yang pas untuk teman begadang atau mampir sejenak.',12000.00,25000.00,18500.00,4.9,'2026-12-06 09:46:38'),(21,'Loko Coffee Shop','lokocoffeeshop@osm.cofi.cafe',-7.789793900000000,110.365996600000000,'Kafe 24 jam di Jalan Pasar Kembang dekat Stasiun Tugu dan Malioboro. Hadir dengan nuansa khas perkeretaapian, menyajikan kopi nusantara, manual brew, hidangan khas Jogja seperti Gudeg Koyor dan Brongkos, serta live music.',15000.00,86000.00,50500.00,4.6,'2026-12-06 09:49:39'),(22,'Kedai Kopi Espresso Bar','kedaikopiespressobar@osm.cofi.cafe',-7.749463500000000,110.386920700000000,'Kedai kopi bergaya espresso bar di Gang Anjasmoro, Sleman yang menawarkan suasana hangat dan santai. Menyajikan aneka racikan espresso, latte, dan manual brew untuk penikmat kopi di kawasan utara Jogja.',15000.00,35000.00,25000.00,4.5,'2026-12-06 09:49:39'),(23,'Kedai Kopi Rivea','kedaikopirivea@osm.cofi.cafe',-7.709138500000000,110.355438000000000,'Kedai kopi neighborhood di Jalan Pelda Sugiono, Sleman dengan atmosfer tenang dan bersahabat. Tempat yang pas untuk menikmati kopi harian, berbincang santai, atau bekerja dengan nyaman.',15000.00,32000.00,23500.00,4.7,'2026-12-06 09:49:39'),(24,'Kedai Kopi Paste','kedaikopipaste@osm.cofi.cafe',-7.764187500000000,110.379135700000000,'Kedai kopi di koridor Jalan Kaliurang, Sleman yang menjadi pilihan mahasiswa untuk nongkrong maupun mengerjakan tugas. Menyediakan beragam menu kopi susu, non-kopi, serta camilan ringan dengan harga terjangkau.',12000.00,30000.00,21000.00,4.8,'2026-12-06 09:49:39'),(25,'Nasi Goreng MASHA','nasigorengmasha@osm.cofi.cafe',-7.771223900000000,110.389875000000000,'Tempat makan dan nongkrong santai di Jalan Affandi, Sleman yang terkenal dengan sajian nasi goreng hangat dan aneka minuman pendamping. Cocok untuk makan malam maupun berkumpul bersama teman.',15000.00,35000.00,25000.00,4.2,'2026-12-06 09:49:39'),(26,'Warung Kopi Semesta','warungkopisemesta@osm.cofi.cafe',-7.789694100000000,110.369950000000000,'Warung kopi legendaris di kawasan Jalan Abu Bakar Ali, Kotabaru dengan bangunan kayu bertingkat yang ikonik. Dikenal sebagai ruang berkumpul lintas generasi untuk berdiskusi, mengerjakan tugas, dan menikmati kopi hingga larut malam.',8000.00,28000.00,18000.00,4.1,'2026-12-06 09:49:39'),(27,'Ketemu Kopi & Roastery','ketemukopiroastery@osm.cofi.cafe',-7.820566600000000,110.361999300000000,'Kedai kopi sekaligus roastery di Jalan Mangkuyudan, Kota Yogyakarta yang berfokus pada kurasi biji kopi single-origin nusantara. Menawarkan pengalaman menikmati kopi segar hasil sangrai sendiri dengan suasana tenang.',18000.00,42000.00,30000.00,4.1,'2026-12-06 09:49:39'),(28,'Kopi Walik','kopiwalik@osm.cofi.cafe',-7.802754300000000,110.365030100000000,'Kedai kopi unik di kawasan Alun-Alun Utara Yogyakarta yang menyajikan kopi hitam dalam gelas terbalik di atas lepek. Tradisi minum kopi khas ini menjaga suhu kopi tetap hangat dan menghadirkan sensasi ngopi klasik.',8000.00,20000.00,14000.00,4.8,'2026-12-06 09:49:39'),(29,'Pelataran Puan Kopi & Tumbuh','pelataranpuankopitum@osm.cofi.cafe',-7.817031100000000,110.347034400000000,'Kafe berkonsep ruang hijau dan asri di Jalan Jomegatan, Bantul. Menghadirkan suasana teduh yang memadukan kenikmatan kopi dengan ketenangan ruang terbuka, cocok untuk melepas penat.',15000.00,40000.00,27500.00,4.3,'2026-12-06 09:49:39'),(30,'Salami Kopi','salamikopi@osm.cofi.cafe',-7.790888700000000,110.364039200000000,'Kedai kopi mungil dan hangat di kawasan Gang II Sosrowijayan Wetan, dekat Malioboro. Menjadi persinggahan nyaman bagi wisatawan maupun warga lokal untuk menikmati secangkir kopi di tengah hiruk-pikuk kota.',12000.00,28000.00,20000.00,4.3,'2026-12-06 09:49:39'),(31,'Kopi Pakpos','kopipakpos@osm.cofi.cafe',-7.801644700000000,110.365286500000000,'Kedai kopi tematik yang menempati bangunan bersejarah peninggalan kolonial di Jalan Panembahan Senopati, kawasan Titik Nol Kilometer. Dikelilingi koleksi barang antik pos dan menyajikan kopi nusantara hingga camilan khas seperti bitterballen.',18000.00,45000.00,31500.00,4.8,'2026-12-06 09:49:39'),(32,'Omah Kopi Loewak','omahkopiloewak@osm.cofi.cafe',-7.809023300000000,110.362153600000000,'Kedai kopi bernuansa tradisional Jawa di Jalan Magangan Kulon, kawasan Kraton Yogyakarta. Menghadirkan cita rasa kopi luwak dan kopi nusantara pilihan dalam suasana rumahan yang tenang.',15000.00,45000.00,30000.00,4.7,'2026-12-06 09:49:39'),(33,'Kopi \'ijo\'','kopiijo@osm.cofi.cafe',-7.789887900000000,110.380096900000000,'Kedai kopi santai di Jalan Kompol Bambang Suprapto, Kotabaru. Menawarkan pilihan kopi tubruk, es kopi susu, dan camilan sederhana dalam suasana akrab untuk nongkrong sore.',10000.00,25000.00,17500.00,4.9,'2026-12-06 09:49:39'),(34,'Kopi Jos','kopijos@osm.cofi.cafe',-7.788877000000000,110.365722000000000,'Sajian kopi khas Yogyakarta di Jalan Wongsodirjan, dekat Stasiun Tugu yang terkenal dengan celupan arang membara ke dalam kopi hitam panas. Memberikan aroma khas dan sensasi hangat di malam hari.',5000.00,15000.00,10000.00,4.4,'2026-12-06 09:49:39'),(35,'Kopi Aceh','kopiaceh@osm.cofi.cafe',-7.805097000000000,110.365519800000000,'Kedai kopi di kawasan Alun-Alun Utara Yogyakarta yang menghadirkan cita rasa kopi khas Aceh, termasuk kopi saring dan kopi tarik. Cocok untuk dinikmati bersama teman di sekitar area wisata Kraton.',10000.00,25000.00,17500.00,4.4,'2026-12-06 09:49:39'),(36,'Cup of Java (luwak kopi)','cupofjavaluwakkopi@osm.cofi.cafe',-7.809716000000000,110.358907600000000,'Kedai kopi di kawasan wisata Tamansari, Kota Yogyakarta yang menyajikan kopi luwak autentik dan aneka seduhan kopi nusantara. Menjadi tempat singgah favorit wisatawan setelah menjelajahi situs bersejarah.',20000.00,65000.00,42500.00,4.7,'2026-12-06 09:49:39'),(37,'Eks Menara Kopi (Utara)','eksmenarakopiutara@osm.cofi.cafe',-7.789253800000000,110.370082400000000,'Spot ngopi santai di kawasan Jalan Abu Bakar Ali sisi utara, Kotabaru. Menawarkan suasana terbuka yang cocok untuk menikmati kopi sore dan berbincang bersama teman.',10000.00,25000.00,17500.00,4.9,'2026-12-06 09:49:39'),(38,'Eks Menara Kopi (Selatan)','eksmenarakopiselatan@osm.cofi.cafe',-7.789375800000000,110.370111100000000,'Spot ngopi di kawasan Jalan Abu Bakar Ali sisi selatan, Kotabaru yang strategis di pusat kota. Menyajikan aneka minuman kopi dan non-kopi dalam suasana kasual.',10000.00,25000.00,17500.00,4.8,'2026-12-06 09:49:39'),(39,'Kedai Kopi Om Man','kedaikopiomman@jogja.cofi.cafe',-7.783034510000000,110.366843250000000,'Kedai kopi bergaya akrab di Jalan Pangeran Diponegoro No. 1, dekat Tugu Yogyakarta. Menjadi pilihan praktis untuk ngopi santai atau beristirahat sejenak di pusat kota.',12000.00,28000.00,20000.00,4.8,'2026-12-06 10:01:54'),(40,'Jos Coffee Angkringan','joscoffeeangkringan@jogja.cofi.cafe',-7.783259880000000,110.367114710000000,'Angkringan kopi jos di Jalan P. Mangkubumi No. 62, Yogyakarta. Menyajikan kopi arang panas yang khas bersama aneka hidangan angkringan tradisional di suasana malam Jogja yang ramai.',5000.00,15000.00,10000.00,4.9,'2026-12-06 10:01:54'),(41,'Omah Tugu Café','omahtugucaf@jogja.cofi.cafe',-7.783421140000000,110.367157320000000,'Kafe bergaya hangat di Jalan P. Mangkubumi No. 62-64, tak jauh dari Tugu Yogyakarta. Menawarkan tempat duduk nyaman untuk menikmati kopi, minuman ringan, dan kudapan sambil melihat suasana kota.',15000.00,40000.00,27500.00,4.0,'2026-12-06 10:01:54'),(42,'Baratugu Coffee','baratugucoffee@jogja.cofi.cafe',-7.782789970000000,110.366622210000000,'Coffee shop modern di Jalan Pangeran Diponegoro No. 6-8, kawasan Tugu Yogyakarta. Cocok untuk nongkrong, bekerja, atau sekadar menikmati es kopi susu kekinian di tengah kota.',18000.00,38000.00,28000.00,4.4,'2026-12-06 10:01:54'),(43,'BROEDER Coffee - Tugu','broedercoffeetugu@jogja.cofi.cafe',-7.783092980000000,110.367479080000000,'Kafe di Jalan Jend. Sudirman No. 6 lantai 2, dekat Tugu Jogja yang memadukan sajian kopi nusantara dengan roti bluder klasik warisan keluarga. Memiliki suasana nyaman untuk nongkrong maupun bekerja.',20000.00,45000.00,32500.00,4.4,'2026-12-06 10:01:54'),(44,'Angkringan KangJo','angkringankangjo@jogja.cofi.cafe',-7.782698720000000,110.367253430000000,'Angkringan santai di Jalan Jend. Sudirman No. 1, Yogyakarta. Menyajikan menu nasi kucing, sate-satean, dan minuman hangat dengan harga merakyat di lokasi strategis pusat kota.',3000.00,12000.00,7500.00,4.2,'2026-12-06 10:01:54'),(45,'Rock Kopi Tugu','rockkopitugu@jogja.cofi.cafe',-7.782377820000000,110.366989170000000,'Kedai kopi di Jalan A.M. Sangaji No. 5, dekat kawasan Tugu Yogyakarta. Menawarkan suasana kasual dengan pilihan kopi susu, manual brew, dan camilan yang pas untuk berkumpul.',15000.00,35000.00,25000.00,4.1,'2026-12-06 10:01:54'),(46,'Tanamera Coffee','tanameracoffee@jogja.cofi.cafe',-7.782614640000000,110.367580440000000,'Kafe specialty coffee ternama di Jalan Jend. Sudirman No. 3, dekat Tugu Yogyakarta. Menyajikan biji kopi Arabika terbaik Indonesia dengan interior modern, area indoor-outdoor, serta menu brunch andalan.',35000.00,95000.00,65000.00,4.9,'2026-12-06 10:01:54'),(47,'Kedai Terang Bintang','kedaiterangbintang@jogja.cofi.cafe',-7.782753510000000,110.365873570000000,'Kedai kopi dan minuman di kawasan Pasar Kranggan, Yogyakarta. Menghadirkan suasana pasar tradisional yang hidup dengan sajian kopi klasik dan kudapan ringan.',10000.00,25000.00,17500.00,4.0,'2026-12-06 10:01:54'),(48,'Cosan Reserve','cosanreserve@jogja.cofi.cafe',-7.784703360000000,110.367140000000000,'Coffee shop nyaman di Jalan P. Mangkubumi No. 52, Yogyakarta yang populer di kalangan mahasiswa dan pekerja remote. Menyajikan kopi spesialti kurasi, minuman fusi seperti Honey Ginger Coffee, serta aneka pastry.',20000.00,35000.00,27500.00,4.5,'2026-12-06 10:01:54'),(49,'HOMEGROUND by CRSL','homegroundbycrsl@jogja.cofi.cafe',-7.781672440000000,110.366338300000000,'Kafe berkonsep kreatif dan estetik dari brand lokal CRSL di Jalan Kranggan No. 7, dekat Tugu Jogja. Menawarkan signature latte seperti Kranggan Latte, mocktail, toast, dan suasana anak muda yang trendi.',20000.00,55000.00,37500.00,4.3,'2026-12-06 10:01:54'),(50,'Angkringan Kopi Jos Lik Man','angkringankopijoslik@jogja.cofi.cafe',-7.782220820000000,110.365322790000000,'Pelopor legendaris Kopi Jos di Yogyakarta sejak era 1960-an di kawasan Pasar Kranggan dan utara Stasiun Tugu. Terkenal dengan kopi hitam yang dicelup arang membara serta suasana angkringan lesehan yang penuh nostalgia.',3000.00,10000.00,6500.00,4.6,'2026-12-06 10:01:54'),(51,'Nyore Coffee and Space','nyorecoffeeandspace@jogja.cofi.cafe',-7.785196650000000,110.366531090000000,'Kafe estetik dengan jendela kaca besar di Jalan Margo Utomo No. 79, dekat Tugu Jogja. Cocok untuk WFC maupun bersantai di sore hari dengan menu andalan Milk Brew Series, mocktail, dan nasi kucing kekinian.',15000.00,58000.00,36500.00,4.9,'2026-12-06 10:01:54'),(52,'Space Roastery ONE','spaceroasteryone@jogja.cofi.cafe',-7.785251320000000,110.366547260000000,'Gerai kopi dari Space Coffee Roastery di Jalan P. Mangkubumi No. 77, Yogyakarta. Menyajikan seduhan manual brew dan espresso dari biji kopi single-origin unggulan dengan standar sangrai presisi.',27000.00,35000.00,31000.00,4.2,'2026-12-06 10:01:54'),(53,'TETRA COFFEE @ VRTX','tetracoffeevrtx@jogja.cofi.cafe',-7.785323850000000,110.366916170000000,'Coffee shop modern minimalis di dalam VRTX Compound Space, Jalan Margo Utomo No. 38, dekat Tugu Jogja. Menawarkan area indoor dan outdoor yang trendi dengan sajian kopi susu signature dan mocktail segar.',26000.00,60000.00,43000.00,4.4,'2026-12-06 10:01:54'),(54,'Kopi Gowongan','kopigowongan@jogja.cofi.cafe',-7.785293540000000,110.365703400000000,'Kedai kopi lokal di Jalan Gowongan Lor No. 12A, Yogyakarta. Menghadirkan suasana hangat dan santai untuk menikmati secangkir kopi di kawasan pemukiman strategis dekat Malioboro.',12000.00,28000.00,20000.00,4.4,'2026-12-06 10:01:54'),(55,'Shopatblow Jogja','shopatblowjogja@jogja.cofi.cafe',-7.781069730000000,110.365651150000000,'Ruang kreatif dan kafe di Jalan Pakuningratan No. 19, Yogyakarta yang menggabungkan konsep belanja dan bersantai. Menyajikan pilihan minuman segar dan kopi dalam suasana penuh gaya.',18000.00,40000.00,29000.00,4.2,'2026-12-06 10:01:54'),(56,'Kopi Tugu Streetside','kopitugustreetside@jogja.cofi.cafe',-7.785896680000000,110.366840980000000,'Kedai kopi berkonsep streetside di Jalan Margo Utomo No. 38, dekat Tugu Jogja. Praktis untuk menikmati kopi sambil memandang suasana jalanan ikonik pusat kota Yogyakarta.',15000.00,30000.00,22500.00,4.1,'2026-12-06 10:01:54'),(57,'Blanco Coffee And Books','blancocoffeeandbooks@jogja.cofi.cafe',-7.781466170000000,110.364759700000000,'Book cafe berarsitektur klasik dengan rak-rak buku yang dapat dibaca gratis di Jalan Kranggan No. 30, Yogyakarta. Suasananya tenang dan nyaman untuk membaca, belajar, atau bekerja sambil menikmati manual brew dan pastry.',25000.00,60000.00,42500.00,4.0,'2026-12-06 10:01:54'),(58,'Mom Milk','mommilk@jogja.cofi.cafe',-7.781589190000000,110.364650740000000,'Kedai susu dan dessert populer di Jalan Kranggan, Yogyakarta. Menyajikan aneka olahan susu segar, minuman manis, dan camilan dalam suasana cozy yang digemari anak muda.',12000.00,35000.00,23500.00,4.4,'2026-12-06 10:01:54'),(59,'Specialty Kitchen and Coffee','specialtykitchenandc@jogja.cofi.cafe',-7.781562800000000,110.364392940000000,'Kafe dan dapur modern di Jalan Kranggan No. 29, Yogyakarta yang menyajikan perpaduan kopi spesialti dengan menu makanan utama dan camilan berkualitas.',22000.00,55000.00,38500.00,4.2,'2026-12-06 10:01:54'),(60,'Selonjor Coffee','selonjorcoffee@jogja.cofi.cafe',-7.786406940000000,110.366512730000000,'Kedai kopi di Jalan P. Mangkubumi No. 51, sebelah utara Malioboro. Menyajikan menu andalan Kopi Selonjor, manual brew V60, aneka latte, dan roti bakar dalam suasana santai.',21000.00,45000.00,33000.00,4.9,'2026-12-06 10:01:54'),(61,'ARAH Coffee Tugu Jogja','arahcoffeetugujogja@jogja.cofi.cafe',-7.786437730000000,110.366846130000000,'Bagian dari jaringan ARAH Coffee di Jalan P. Mangkubumi No. 24, dekat Tugu Jogja. Mengusung konsep ruang hangat untuk bekerja dan bersantai dengan menu favorit Kopi Susu ARAHbica dan Butterscotch Latte.',18000.00,36000.00,27000.00,4.3,'2026-12-06 10:01:54'),(62,'Kopi Pakpos Toegoe','kopipakpostoegoe@jogja.cofi.cafe',-7.782756010000000,110.370087440000000,'Cabang Kopi Pakpos di Jalan Jend. Sudirman No. 19, kawasan Tugu Yogyakarta. Menghadirkan nuansa klasik dengan sajian kopi nusantara, kopi susu kelapa, dan camilan ringan.',18000.00,45000.00,31500.00,4.9,'2026-12-06 10:01:54'),(63,'COSAN - Malioboro','cosanmalioboro@jogja.cofi.cafe',-7.786573490000000,110.366835460000000,'Gerai COSAN di Jalan P. Mangkubumi No. 22, dekat kawasan Malioboro. Menawarkan ruang duduk yang bersih dan nyaman untuk WFC atau rehat sejenak dengan kopi spesialti dan pastry.',20000.00,30000.00,25000.00,4.6,'2026-12-06 10:01:54'),(64,'Bura Bura Coffee Mangkubumi','buraburacoffeemangku@jogja.cofi.cafe',-7.784539690000000,110.366771570000000,'Kedai kopi bernuansa estetika Jepang di Jalan Margo Utomo No. 95, Gowongan. Menyediakan pilihan filter coffee, aneka latte, dan mocktail non-kopi dalam suasana yang tenang dan nyaman.',30000.00,46000.00,38000.00,4.1,'2026-12-06 10:01:54'),(65,'Suwe Ora Jamu Yogyakarta','suweorajamuyogyakart@jogja.cofi.cafe',-7.781445390000000,110.365512010000000,'Kedai jamu dan minuman tradisional modern di Jalan Kranggan No. 18, Yogyakarta. Menghadirkan racikan jamu otentik, teh rempah, dan kudapan lokal dalam balutan ruang yang hangat.',15000.00,40000.00,27500.00,4.7,'2026-12-06 10:01:54'),(66,'Mood and Tone','moodandtone@jogja.cofi.cafe',-7.783697350000000,110.363258830000000,'Kafe minimalis di Jalan Bumijo No. 47, Yogyakarta dengan atmosfer tenang dan pencahayaan hangat. Cocok untuk bekerja, berdiskusi santai, maupun menikmati racikan kopi harian.',18000.00,42000.00,30000.00,4.5,'2026-12-06 10:01:54'),(67,'31 BLOC Coffee Kranggan','31bloccoffeekranggan@jogja.cofi.cafe',-7.781997250000000,110.363381030000000,'Kedai kopi berkonsep street coffee dan open-air di Jalan Poncowinatan No. 60, kawasan Kranggan. Menawarkan suasana santai dan akrab untuk nongkrong sore bersama teman.',15000.00,32000.00,23500.00,4.2,'2026-12-06 10:01:54'),(68,'Kopi si kaya','kopisikaya@jogja.cofi.cafe',-7.781029540000000,110.363850160000000,'Kedai kopi bergaya kasual di area Active to Zen Studio, kawasan Kranggan, Yogyakarta. Pas untuk menikmati kopi ringan setelah beraktivitas atau sekadar bersantai sejenak.',15000.00,30000.00,22500.00,4.6,'2026-12-06 10:01:54'),(69,'KOFIBRÜ - Pakuningratan, Yogyakarta','kofibrpakuningratany@jogja.cofi.cafe',-7.780784050000000,110.363745900000000,'Coffee shop dan ruang kerja nyaman di Jalan Pakuningratan No. 40, Jetis, dekat pusat kota. Populer untuk WFC dan belajar dengan sajian signature latte serta aneka pastry.',24000.00,39000.00,31500.00,4.4,'2026-12-06 10:01:54'),(70,'Co Fams Coffee Fams','cofamscoffeefams@jogja.cofi.cafe',-7.787208490000000,110.367396500000000,'Kedai kopi komunitas di kawasan Jogoyudan, Jetis, Yogyakarta. Menawarkan suasana ramah dan santai dengan pilihan minuman kopi serta camilan harga bersahabat.',12000.00,28000.00,20000.00,4.6,'2026-12-06 10:01:54'),(71,'Tenhour','tenhour@jogja.cofi.cafe',-7.781561250000000,110.362558190000000,'Kafe modern minimalis di Jalan Asem Gede No. 17, Kranggan, tak jauh dari Tugu Jogja. Digemari untuk nongkrong dan WFC dengan menu andalan Dirty Latte, Dirty Spice, dan mocktail segar.',18000.00,30000.00,24000.00,4.5,'2026-12-06 10:01:54'),(72,'Elder On The Table - Bakery & Coffee Shop','elderonthetablebaker@jogja.cofi.cafe',-7.781553850000000,110.362307630000000,'Bakery dan coffee shop populer di Jalan Kranggan No. 77, Yogyakarta dengan interior homey dan estetik. Terkenal dengan beragam pilihan pastry, cake, cookies, serta kopi pendamping.',25000.00,80000.00,52500.00,4.8,'2026-12-06 10:01:54'),(73,'Rakku Coffee','rakkucoffee@jogja.cofi.cafe',-7.785878840000000,110.371569630000000,'Coffee shop luas dan estetis di Jalan F.M. Noto No. 17, kawasan bersejarah Kotabaru. Memiliki area indoor dan outdoor yang nyaman untuk bekerja atau berkumpul, dengan menu kopi, matcha, cokelat, dan pastry.',24000.00,45000.00,34500.00,4.6,'2026-12-06 10:01:54'),(74,'Simetri Coffee Roaster','simetricoffeeroaster@jogja.cofi.cafe',-7.784280850000000,110.374087490000000,'Roastery dan kafe specialty coffee di bangunan kolonial elegan Jalan Sabirin No. 20, Kotabaru. Menyajikan biji kopi lokal dan mancanegara hasil sangrai presisi serta menu all-day breakfast dan brunch.',35000.00,85000.00,60000.00,4.9,'2026-12-06 10:01:54'),(75,'Awor Gallery & Coffee','aworgallerycoffee@jogja.cofi.cafe',-7.780363340000000,110.373350070000000,'Perpaduan kedai kopi spesialti dan galeri seni visual/fotografi di Jalan C. Simanjuntak, Terban. Menjadi ruang inspiratif bagi komunitas kreatif dengan sajian manual brew, signature cold brew, dan toast.',15000.00,48000.00,31500.00,4.1,'2026-12-06 10:01:54'),(76,'Taru Martani Coffee and Resto','tarumartanicoffeeand@jogja.cofi.cafe',-7.790932000000000,110.381338700000000,'Kafe dan resto berkonsep klasik di kompleks pabrik cerutu tertua Indonesia sejak 1918, Jalan Kompol Bambang Suprapto No. 2A, Baciro. Memiliki area luas, dokumentasi sejarah, dan live music di malam hari.',10000.00,35000.00,22500.00,4.6,'2026-12-06 10:01:54'),(77,'Marko Milk and Coffee','markomilkandcoffee@jogja.cofi.cafe',-7.797607990000000,110.383857390000000,'Pelopor kedai susu dan kopi legendaris di Jalan Kapas No. 16, Yogyakarta. Menyajikan aneka varian susu murni berbagai rasa, kopi, mi instan, dan camilan dengan harga terjangkau hingga larut malam.',12000.00,28000.00,20000.00,4.6,'2026-12-06 10:01:54'),(78,'SUA Coffee Malioboro','suacoffeemalioboro@jogja.cofi.cafe',-7.792443000000000,110.360905140000000,'Kedai kopi yang mengusung konsep ruang temu santai di sekitar kawasan Malioboro. Menyediakan Kopi Susu Ala SUA, minuman non-kopi, serta menu pengganjal perut seperti burger dan pastry.',18000.00,45000.00,31500.00,4.5,'2026-12-06 10:01:54'),(79,'Kopi Janji Jiwa','kopijanjijiwa@jogja.cofi.cafe',-7.783461490000000,110.374985580000000,'Gerai kopi grab-and-go populer di Jalan Suroto No. 20, Kotabaru, Yogyakarta. Terkenal dengan Es Kopi Susu Nusantara dan beragam minuman kekinian yang praktis dinikmati kapan saja.',20000.00,43000.00,31500.00,4.7,'2026-12-06 10:01:54'),(80,'Angkringan Kopi Jos Pak Agus','angkringankopijospak@jogja.cofi.cafe',-7.788966730000000,110.366435210000000,'Angkringan kopi jos di Jalan P. Mangkubumi No. 5, dekat Stasiun Tugu Yogyakarta. Menawarkan kopi arang khas Jogja bersama pilihan sego kucing dan sate angkringan di suasana malam kota.',3000.00,10000.00,6500.00,4.6,'2026-12-06 10:01:54'),(81,'Omah Kopi Omah Sedulur','omahkopiomahsedulur@jogja.cofi.cafe',-7.778349780000000,110.368820630000000,'Kedai kopi bernuansa kekeluargaan di Jalan DR. Sardjito No. 8A, dekat kawasan UGM. Tempat yang hangat untuk berdiskusi, mengerjakan tugas, dan menikmati kopi dengan harga ramah mahasiswa.',12000.00,28000.00,20000.00,4.5,'2026-12-06 10:01:54'),(82,'Angkringan Kopi Joss Tiara','angkringankopijossti@jogja.cofi.cafe',-7.788779440000000,110.365414790000000,'Angkringan kopi jos di kawasan Jalan Pasar Kembang, Yogyakarta. Menyajikan kopi hitam celup arang membara beserta aneka jajanan angkringan bagi pelancong dan warga lokal.',3000.00,10000.00,6500.00,4.3,'2026-12-06 10:01:54'),(83,'Coklat Cafe','coklatcafe@jogja.cofi.cafe',-7.778887300000000,110.375396800000000,'Kafe pionir bertema serba cokelat di Jalan Cik di Tiro No. 19, dekat Bundaran UGM yang berdiri sejak 2003. Surga bagi pecinta cokelat dengan menu Hot Chocolate Special, Lava You, cake, dan camilan.',22000.00,44000.00,33000.00,4.0,'2026-12-06 10:01:54'),(84,'Dixen Lounge and Cafe','dixenloungeandcafe@jogja.cofi.cafe',-7.804451400000000,110.324963500000000,'Lounge dan kafe di kawasan Ambarketawang, Gamping, Sleman. Menyediakan ruang bersantai yang nyaman dengan pilihan minuman kopi, non-kopi, dan hidangan pendamping.',20000.00,55000.00,37500.00,4.1,'2026-12-06 10:01:54'),(85,'Refresh Cafe','refreshcafe@jogja.cofi.cafe',-7.755479200000000,110.382786700000000,'Kafe santai di koridor Jalan Kaliurang, Sleman. Menawarkan tempat yang nyaman untuk melepas penat, mengerjakan tugas, atau berkumpul bersama teman.',15000.00,38000.00,26500.00,4.3,'2026-12-06 10:01:54'),(86,'Meetup Cafe','meetupcafe@jogja.cofi.cafe',-7.763036100000000,110.405666800000000,'Kafe dan ruang berkumpul di Jalan Sepakbola, Sleman. Cocok untuk rapat santai, diskusi komunitas, maupun nongkrong bersama teman dengan beragam pilihan menu.',15000.00,40000.00,27500.00,4.2,'2026-12-06 10:01:54'),(87,'ARCAF Arts & Cafe','arcafartscafe@jogja.cofi.cafe',-7.774811000000000,110.416409100000000,'Kafe yang memadukan sentuhan seni dan ruang ngopi di Jalan Baladewa, Yogyakarta. Menawarkan atmosfer kreatif dan nyaman untuk bersantai atau mencari inspirasi.',18000.00,42000.00,30000.00,4.9,'2026-12-06 10:01:54'),(88,'Cafe Iqball Auliya Akbar','cafeiqballauliyaakba@jogja.cofi.cafe',-7.718929700000000,110.321475200000000,'Kedai kopi sederhana dan akrab di kawasan Sleman. Menyediakan tempat santai untuk menikmati kopi dan berbincang ringan bersama warga sekitar maupun teman.',10000.00,25000.00,17500.00,4.3,'2026-12-06 10:01:54'),(89,'Vito Cafe','vitocafe@jogja.cofi.cafe',-7.764232600000000,110.411420700000000,'Kafe kasual di kawasan Jalan Seturan Raya, Sleman yang dikelilingi area kampus. Populer sebagai tempat nongkrong mahasiswa dengan suasana santai dan menu terjangkau.',15000.00,35000.00,25000.00,4.7,'2026-12-06 10:01:54'),(90,'Tickles Cafe','ticklescafe@jogja.cofi.cafe',-7.778414100000000,110.392995900000000,'Kafe dan resto di Jalan Kenari, Demangan Baru, Yogyakarta. Menyediakan suasana nyaman untuk makan santai, ngopi, dan berkumpul bersama keluarga atau teman.',20000.00,55000.00,37500.00,4.6,'2026-12-06 10:01:54'),(91,'Cafe Ngopa Ngopi Ngopo','cafengopangopingopo@jogja.cofi.cafe',-7.735714600000000,110.438201500000000,'Kedai kopi dengan nama unik di Jalan Nitolo Sambiroto, Sleman. Mengajak pengunjung untuk bersantai dan menikmati obrolan hangat ditemani segelas kopi.',12000.00,28000.00,20000.00,4.6,'2026-12-06 10:01:54'),(92,'Cafe Lintas Senja','cafelintassenja@jogja.cofi.cafe',-7.783963100000000,110.446948300000000,'Kafe bernuansa senja di Jalan Berbah Utara, Sleman. Menawarkan tempat duduk santai untuk menikmati suasana sore sambil menyeruput kopi dan camilan ringan.',12000.00,32000.00,22000.00,4.2,'2026-12-06 10:01:54'),(93,'Mbahmoe Cafe','mbahmoecafe@jogja.cofi.cafe',-7.773788700000000,110.404613200000000,'Kafe dengan sentuhan lokal yang hangat di Jalan Melon, Sleman. Cocok untuk tempat nongkrong santai di sore hingga malam hari bersama teman.',12000.00,30000.00,21000.00,4.3,'2026-12-06 10:01:54'),(94,'Cafe league','cafeleague@jogja.cofi.cafe',-7.734254900000000,110.362832100000000,'Kafe di jalur Jalan Magelang, Sleman yang menawarkan ruang nyaman untuk bersantai sejenak atau berkumpul bersama komunitas.',15000.00,38000.00,26500.00,4.6,'2026-12-06 10:01:54'),(95,'Cafe Warung Idhe Tentang Rasa','cafewarungidhetentan@jogja.cofi.cafe',-7.791118900000000,110.446671000000000,'Kafe dan warung makan di Jalan Berbah Utara, Sleman yang memadukan hidangan rumahan dengan sajian kopi santai.',10000.00,30000.00,20000.00,4.4,'2026-12-06 10:01:54'),(96,'Garden Cafe','gardencafe@jogja.cofi.cafe',-7.773398100000000,110.385247200000000,'Kafe berkonsep taman asri di Jalan Amarta 1, Sleman. Menyediakan ruang terbuka yang sejuk dan hijau untuk bersantai sambil menikmati kopi dan hidangan ringan.',15000.00,40000.00,27500.00,4.4,'2026-12-06 10:01:54'),(97,'Namyra Warmindo Cafe','namyrawarmindocafe@jogja.cofi.cafe',-7.746330800000000,110.434575700000000,'Perpaduan warmindo dan kafe santai di Jalan Raya Tajem, Sleman. Favorit anak muda untuk makan mi hangat, roti bakar, dan ngopi dengan harga ramah di kantong.',8000.00,22000.00,15000.00,4.3,'2026-12-06 10:01:54'),(98,'Kopi Kenangan','kopikenangan@jogja.cofi.cafe',-7.782854600000000,110.408177300000000,'Gerai kopi modern di kawasan Jalan Seturan, Sleman. Terkenal dengan menu Kopi Kenangan Mantan dan beragam minuman kopi maupun non-kopi yang praktis untuk aktivitas harian.',12000.00,31000.00,21500.00,4.4,'2026-12-06 10:01:54'),(99,'Kopi Tiam Kapuas Hulu','kopitiamkapuashulu@jogja.cofi.cafe',-7.754983700000000,110.395579400000000,'Kedai kopitiam khas Kalimantan di Jalan Wira Jaya, Sleman. Menyajikan kopi khas Pontianak, roti srikaya, choipan, bakwan ponti, kwetiau, hingga mie Bangladesh.',11000.00,48500.00,29750.00,4.8,'2026-12-06 10:01:54'),(100,'Silol Cafe','silolcafe@jogja.cofi.cafe',-7.784316200000000,110.374654400000000,'Kafe 24 jam terbesar di Jalan Suroto, Kotabaru dengan bangunan 3 lantai bergaya industrial-vintage dan koleksi otomotif klasik. Dilengkapi rooftop, ruang meeting, live music, serta menu Nusantara dan Western.',15000.00,75000.00,45000.00,4.6,'2026-12-06 10:01:54'),(101,'Legend Cafe','legendcafe@jogja.cofi.cafe',-7.788130000000000,110.373022200000000,'Pelopor games cafe di bangunan kolonial kawasan Kotabaru, Jalan Yos Sudarso. Menyediakan fasilitas permainan gratis seperti biliar, konsol gim, dan foosball dengan menu makanan ramah mahasiswa.',15000.00,110000.00,62500.00,4.8,'2026-12-06 10:01:54'),(102,'Simetri Cafe','simetricafe@jogja.cofi.cafe',-7.784253800000000,110.374248200000000,'Roastery dan kafe premium di Jalan Sabirin, Kotabaru yang menempati bangunan heritage luas. Menawarkan kopi spesialti sangrai sendiri bersama pilihan brunch dan pastry berkualitas.',35000.00,85000.00,60000.00,4.7,'2026-12-06 10:01:54'),(103,'Melu Cafe','melucafe@jogja.cofi.cafe',-7.784487700000000,110.374877700000000,'Kedai kopi di Jalan Suroto, Kotabaru yang menghadirkan beragam pilihan biji kopi Nusantara seperti Arabika Gayo, Toraja, dan Flores serta hidangan pendamping yang lezat.',18000.00,45000.00,31500.00,4.5,'2026-12-06 10:01:54'),(104,'Jeeva Cafe','jeevacafe@jogja.cofi.cafe',-7.784809900000000,110.375393700000000,'Kafe estetis di Jalan Suhartono, Kotabaru dengan dominasi warna putih pastel dan aksen kayu yang cerah. Menyajikan kopi spesialti seperti Golden Hour Latte dan hidangan Nusantara modern.',20000.00,91500.00,55750.00,4.2,'2026-12-06 10:01:54'),(105,'TUKU - Kotabaru','tukukotabaru@jogja.cofi.cafe',-7.785612000000000,110.373976400000000,'Cabang Toko Kopi Tuku di rumah tua gaya kolonial yang asri di Jalan Sajiono, Kotabaru. Terkenal dengan Es Kopi Susu Tetangga, jajan pasar hangat, dan taman belakang yang nyaman.',12000.00,35000.00,23500.00,4.1,'2026-12-06 10:01:54'),(106,'Mataram Loewak Coffee','mataramloewakcoffee@jogja.cofi.cafe',-7.819776600000000,110.403827400000000,'Kedai kopi spesialis kopi luwak dan kopi Nusantara di Jalan Pelemwulung, Banguntapan. Menawarkan cita rasa kopi tradisional dalam suasana tenang.',15000.00,50000.00,32500.00,4.6,'2026-12-06 10:01:54'),(107,'rinjani coffee time','rinjanicoffeetime@jogja.cofi.cafe',-7.832611200000000,110.421028400000000,'Kedai kopi santai di Jalan Kebon Suwung, Yogyakarta. Tempat yang pas untuk menikmati seduhan kopi hangat dan suasana tenang jauh dari keramaian pusat kota.',12000.00,28000.00,20000.00,4.9,'2026-12-06 10:01:54'),(108,'Anatra Coffee and Kitchen','anatracoffeeandkitch@jogja.cofi.cafe',-7.798770700000000,110.407761100000000,'Kafe dan restoran modern di Jalan Janti, Banguntapan dekat JEC. Memiliki ruang yang luas dan nyaman untuk makan, bekerja, maupun berkumpul dengan sajian kopi serta hidangan Asia dan Western.',25000.00,60000.00,42500.00,4.5,'2026-12-06 10:01:54'),(109,'Rekaya Artisan Coffee & Eatery','rekayaartisancoffeee@jogja.cofi.cafe',-7.798106400000000,110.405695700000000,'Kafe berkonsep homey dan modern di Jalan Sukun Raya, Banguntapan. Populer untuk WFC karena dilengkapi Wi-Fi kencang dan banyak stopkontak, dengan menu kopi artisan dan mocktail.',20000.00,45000.00,32500.00,4.3,'2026-12-06 10:01:54'),(110,'Ekstens Coffee','ekstenscoffee@jogja.cofi.cafe',-7.798746900000000,110.409077300000000,'Kafe dan ruang kreatif di kawasan Jalan Janti, Banguntapan. Menawarkan suasana nyaman untuk nongkrong, diskusi, dan bekerja dengan pilihan kopi kekinian.',18000.00,40000.00,29000.00,4.7,'2026-12-06 10:01:54'),(111,'MARKO milk & coffee','markomilkcoffee@jogja.cofi.cafe',-7.801250100000000,110.344126500000000,'Kedai susu murni dan kopi legendaris di Jalan Wates, Kasihan, Bantul. Menyediakan berbagai varian rasa susu segar, kopi, mi instan, dan camilan yang buka hingga larut malam.',12000.00,28000.00,20000.00,4.7,'2026-12-06 10:01:54'),(112,'Rakopiran Coffee','rakopirancoffee@jogja.cofi.cafe',-7.827946200000000,110.360423300000000,'Kedai kopi lokal di Jalan Kyai Haji Ali Maksum, Bantul. Menawarkan suasana santai dan ramah untuk menikmati kopi harian di kawasan selatan Yogyakarta.',12000.00,28000.00,20000.00,4.7,'2026-12-06 10:01:54'),(113,'Yohann Coffee Roastery','yohanncoffeeroastery@jogja.cofi.cafe',-7.798908300000000,110.352251800000000,'Coffee roastery di Jalan HOS Cokroaminoto, Wirobrajan, Kota Yogyakarta. Menyediakan berbagai pilihan biji kopi Arabika dan Robusta nusantara berkualitas serta seduhan segar.',18000.00,40000.00,29000.00,4.8,'2026-12-06 10:01:54'),(114,'Space Coffee Roastery','spacecoffeeroastery@jogja.cofi.cafe',-7.766025500000000,110.360654700000000,'Roastery dan kafe specialty coffee ternama di Jalan Magelang, Sleman. Dikenal luas berkat biji kopi single-origin unggulan, varian kopi kreatif, dan kualitas sangrai kelas atas.',27000.00,35000.00,31000.00,4.3,'2026-12-06 10:01:54'),(115,'Dropshot Espresso Bar','dropshotespressobar@jogja.cofi.cafe',-7.819342300000000,110.373020800000000,'Espresso bar populer di Jalan Prawirotaman, Mergangsan, Yogyakarta. Menjadi favorit wisatawan maupun pekerja remote untuk bersantai atau WFC dengan sajian espresso-based dan mocktail.',25000.00,40000.00,32500.00,4.8,'2026-12-06 10:01:54');
+/*!40000 ALTER TABLE `cafes` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
--- Dumping data untuk tabel `cafe_categories`
+-- Table structure for table `user_details`
 --
 
-INSERT INTO `cafe_categories` (`id`, `cafe_id`, `category_name`) VALUES
-(45, 14, 'productivity'),
-(46, 14, 'social space'),
-(47, 14, 'roastery'),
-(48, 14, 'live music'),
-(49, 14, 'outdoor seating');
-
--- --------------------------------------------------------
-
---
--- Struktur dari tabel `cafe_photos`
---
-
-CREATE TABLE `cafe_photos` (
-  `photo_id` int(11) NOT NULL,
-  `cafe_id` int(11) NOT NULL,
-  `file_path` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data untuk tabel `cafe_photos`
---
-
-INSERT INTO `cafe_photos` (`photo_id`, `cafe_id`, `file_path`) VALUES
-(6, 14, '/uploads/cafe_image/cafe_6926838fd2f333.01913611.jpg');
-
--- --------------------------------------------------------
-
---
--- Struktur dari tabel `users`
---
-
-CREATE TABLE `users` (
-  `user_id` int(11) NOT NULL COMMENT 'Primary Key',
-  `username` varchar(100) NOT NULL,
-  `user_password` varchar(100) NOT NULL,
-  `user_email` varchar(100) NOT NULL,
-  `admin_stat` tinyint(1) NOT NULL DEFAULT 0,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Tabel Core Auth User';
-
---
--- Dumping data untuk tabel `users`
---
-
-INSERT INTO `users` (`user_id`, `username`, `user_password`, `user_email`, `admin_stat`, `created_at`) VALUES
-(1, 'orions', '$2y$12$M.nCuZkLrMrwQPjpeVWekOATJCzFlGD.EF1Rgm4MAfXz7EzwP8VFO', '123240175@student.upnyk.ac.id', 1, '2025-11-15 08:28:01'),
-(2, 'dessyanto', '$2y$12$it2SvKUqgNACbKdmWcgxs.fbNHS2WQY5h3UpwJLB.pK5KucuuQZeu', 'dessyanto@student.upnyk.ac.id', 0, '2025-11-15 08:30:34'),
-(6, 'darto29', '$2y$12$it2SvKUqgNACbKdmWcgxs.fbNHS2WQY5h3UpwJLB.pK5KucuuQZeu', 'hero@yahoo', 0, '2025-11-15 09:56:43'),
-(9, 'DarilllBro', '$2y$12$VI2exj2DWNHNYaSbnZy9dOYHWdN9j.5Uep1yhko5Ui1O2/iXg2/f2', 'mayhem@yoyo', 0, '2025-11-15 14:10:39'),
-(10, 'asdasda', '$2y$12$54Wh.rxNZ3LvatTK1Vww.uwFrmIrrf/RI8RM6SLnMFJyvxIQ0NasS', '12312@rerere', 0, '2025-11-16 15:15:43'),
-(34, 'jokowi_widodo', '$2y$12$iL6AmK23063sA9uK4nDq4OXc4evp0Am2hqyivzTwxU6lKoMYkLb06', 'jokowi@istana.go.id', 0, '2025-11-21 03:13:11'),
-(35, 'prabowo08', '$2y$12$cjNeKGaX24dSyf1qFTiAyeegHTFQZb5PEByM0PEU9sHx1P47AQybK', 'prabowo@kemhan.go.id', 0, '2025-11-21 03:13:11'),
-(36, 'gibran_rakabuming', '$2y$12$09yYB.XxbZT.wfTsUbQi3eeL8aoq7DSA3KBSQ5AyGSh6.g96ZSo7O', 'gibran@solo.go.id', 0, '2025-11-21 03:13:11'),
-(38, 'luhut_binsar', '$2y$12$I4bqCvmXEC6WFUsirJw1LeQYptTx8QwyEDdhdI2E81Rx5GCw.aYmi', 'luhut@maritim.go.id', 0, '2025-11-21 03:13:12'),
-(39, 'erick_thohir', '$2y$12$lMeL7KuARo.f5eX5deEL6OkXxuH/HNA0IhkuBtxbMrDhbVFvmUkAa', 'erick@bumn.go.id', 0, '2025-11-21 03:13:12'),
-(40, 'basuki_hadimuljono', '$2y$12$iQSzeMY3f2XihxbOZMqZxeUGXG96PLu/v2fHvI1nTyyT2qewnfxgy', 'pakbas@pupr.go.id', 0, '2025-11-21 03:13:13'),
-(41, 'megawati_soekarno', '$2y$12$/O51x8YXBnFCtWQh7WXK4uRx7yVJy9qNsDER/2JaeHo4rnX8WIdJC', 'mega@pdip.id', 0, '2025-11-21 03:13:13'),
-(42, 'anies_baswedan', '$2y$12$62phdtxAr0diXdr9IP6vGuK4jk/4t4sFyD38BZry5COtJJ9YcZEWu', 'anies@pendidikan.id', 0, '2025-11-21 03:13:13');
-
--- --------------------------------------------------------
-
---
--- Struktur dari tabel `user_details`
---
-
+DROP TABLE IF EXISTS `user_details`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `user_details` (
-  `detail_id` int(11) NOT NULL COMMENT 'PK detail',
+  `detail_id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'PK detail',
   `user_id` int(11) NOT NULL COMMENT 'FK ke tabel users',
   `user_full_name` varchar(100) NOT NULL,
   `user_birthday` date NOT NULL,
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `job` varchar(100) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Tabel Detail Profil User';
+  `job` varchar(100) NOT NULL,
+  PRIMARY KEY (`detail_id`),
+  KEY `fk_users_details` (`user_id`),
+  CONSTRAINT `fk_users_details` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Tabel Detail Profil User';
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data untuk tabel `user_details`
+-- Dumping data for table `user_details`
 --
 
-INSERT INTO `user_details` (`detail_id`, `user_id`, `user_full_name`, `user_birthday`, `updated_at`, `job`) VALUES
-(1, 1, 'Rio Sang Pencipta', '1945-08-17', '2025-11-15 08:28:01', ''),
-(3, 6, 'Ronaldi Hensberg', '0000-00-00', '2025-11-15 09:56:43', 'Salarry Man'),
-(4, 9, 'riomeidi awewew', '2005-01-11', '2025-11-15 14:10:39', 'Salarry Man'),
-(5, 10, 'asdasdasd', '2025-11-03', '2025-11-16 15:15:43', 'College'),
-(24, 34, 'Ir. H. Joko Widodo', '1961-06-21', '2025-11-21 03:13:11', 'Presiden RI'),
-(25, 35, 'H. Prabowo Subianto', '1951-10-17', '2025-11-21 03:13:11', 'Menteri Pertahanan'),
-(26, 36, 'Gibran Rakabuming Raka', '1987-10-01', '2025-11-21 03:13:11', 'Wapres Terpilih'),
-(28, 38, 'Luhut Binsar Pandjaitan', '1947-09-28', '2025-11-21 03:13:12', 'Menko Marves'),
-(29, 39, 'Erick Thohir', '1970-05-30', '2025-11-21 03:13:12', 'Menteri BUMN'),
-(30, 40, 'Basuki Hadimuljono', '1954-11-05', '2025-11-21 03:13:13', 'Menteri PUPR'),
-(31, 41, 'Megawati Soekarnoputri', '1947-01-23', '2025-11-21 03:13:13', 'Ketua Umum'),
-(32, 42, 'Anies Rasyid Baswedan', '1969-05-07', '2025-11-21 03:13:13', 'Akademisi');
+LOCK TABLES `user_details` WRITE;
+/*!40000 ALTER TABLE `user_details` DISABLE KEYS */;
+INSERT INTO `user_details` VALUES (1,1,'Rio Sang Pencipta','1945-08-17','2025-11-15 08:28:01',''),(3,6,'Ronaldi Hensberg','0000-00-00','2025-11-15 09:56:43','Salarry Man'),(4,9,'riomeidi awewew','2005-01-11','2025-11-15 14:10:39','Salarry Man'),(5,10,'asdasdasd','2025-11-03','2025-11-16 15:15:43','College'),(24,34,'Ir. H. Joko Widodo','1961-06-21','2025-11-21 03:13:11','Presiden RI'),(25,35,'H. Prabowo Subianto','1951-10-17','2025-11-21 03:13:11','Menteri Pertahanan'),(26,36,'Gibran Rakabuming Raka','1987-10-01','2025-11-21 03:13:11','Wapres Terpilih'),(28,38,'Luhut Binsar Pandjaitan','1947-09-28','2025-11-21 03:13:12','Menko Marves'),(29,39,'Erick Thohir','1970-05-30','2025-11-21 03:13:12','Menteri BUMN'),(30,40,'Basuki Hadimuljono','1954-11-05','2025-11-21 03:13:13','Menteri PUPR'),(31,41,'Megawati Soekarnoputri','1947-01-23','2025-11-21 03:13:13','Ketua Umum'),(32,42,'Anies Rasyid Baswedan','1969-05-07','2025-11-21 03:13:13','Akademisi'),(34,45,'x','2026-10-17','2026-10-17 14:30:22','Jobless'),(35,46,'sal','2001-01-01','2026-12-06 09:09:02','College'),(36,47,'Administrator CoFi','2000-01-01','2026-12-06 10:42:51','Admin');
+/*!40000 ALTER TABLE `user_details` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
--- Indexes for dumped tables
+-- Table structure for table `users`
 --
 
---
--- Indeks untuk tabel `cafes`
---
-ALTER TABLE `cafes`
-  ADD PRIMARY KEY (`cafe_id`);
+DROP TABLE IF EXISTS `users`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `users` (
+  `user_id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Primary Key',
+  `username` varchar(100) NOT NULL,
+  `user_password` varchar(100) NOT NULL,
+  `user_email` varchar(100) NOT NULL,
+  `admin_stat` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`user_id`),
+  UNIQUE KEY `users_email_unique` (`user_email`),
+  UNIQUE KEY `users_username_unique` (`username`)
+) ENGINE=InnoDB AUTO_INCREMENT=48 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Tabel Core Auth User';
+/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Indeks untuk tabel `cafe_categories`
---
-ALTER TABLE `cafe_categories`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `cafe_id` (`cafe_id`);
-
---
--- Indeks untuk tabel `cafe_photos`
---
-ALTER TABLE `cafe_photos`
-  ADD PRIMARY KEY (`photo_id`),
-  ADD KEY `cafe_id` (`cafe_id`);
-
---
--- Indeks untuk tabel `users`
---
-ALTER TABLE `users`
-  ADD PRIMARY KEY (`user_id`),
-  ADD UNIQUE KEY `users_email_unique` (`user_email`),
-  ADD UNIQUE KEY `users_username_unique` (`username`);
-
---
--- Indeks untuk tabel `user_details`
---
-ALTER TABLE `user_details`
-  ADD PRIMARY KEY (`detail_id`),
-  ADD KEY `fk_users_details` (`user_id`);
-
---
--- AUTO_INCREMENT untuk tabel yang dibuang
+-- Dumping data for table `users`
 --
 
---
--- AUTO_INCREMENT untuk tabel `cafes`
---
-ALTER TABLE `cafes`
-  MODIFY `cafe_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+LOCK TABLES `users` WRITE;
+/*!40000 ALTER TABLE `users` DISABLE KEYS */;
+INSERT INTO `users` VALUES (1,'orions','$2y$12$M.nCuZkLrMrwQPjpeVWekOATJCzFlGD.EF1Rgm4MAfXz7EzwP8VFO','123240175@student.upnyk.ac.id',1,'2025-11-15 08:28:01'),(2,'dessyanto','$2y$12$it2SvKUqgNACbKdmWcgxs.fbNHS2WQY5h3UpwJLB.pK5KucuuQZeu','dessyanto@student.upnyk.ac.id',0,'2025-11-15 08:30:34'),(6,'darto29','$2y$12$it2SvKUqgNACbKdmWcgxs.fbNHS2WQY5h3UpwJLB.pK5KucuuQZeu','hero@yahoo',0,'2025-11-15 09:56:43'),(9,'DarilllBro','$2y$12$VI2exj2DWNHNYaSbnZy9dOYHWdN9j.5Uep1yhko5Ui1O2/iXg2/f2','mayhem@yoyo',0,'2025-11-15 14:10:39'),(10,'asdasda','$2y$12$54Wh.rxNZ3LvatTK1Vww.uwFrmIrrf/RI8RM6SLnMFJyvxIQ0NasS','12312@rerere',0,'2025-11-16 15:15:43'),(34,'jokowi_widodo','$2y$12$iL6AmK23063sA9uK4nDq4OXc4evp0Am2hqyivzTwxU6lKoMYkLb06','jokowi@istana.go.id',0,'2025-11-21 03:13:11'),(35,'prabowo08','$2y$12$cjNeKGaX24dSyf1qFTiAyeegHTFQZb5PEByM0PEU9sHx1P47AQybK','prabowo@kemhan.go.id',0,'2025-11-21 03:13:11'),(36,'gibran_rakabuming','$2y$12$09yYB.XxbZT.wfTsUbQi3eeL8aoq7DSA3KBSQ5AyGSh6.g96ZSo7O','gibran@solo.go.id',0,'2025-11-21 03:13:11'),(38,'luhut_binsar','$2y$12$I4bqCvmXEC6WFUsirJw1LeQYptTx8QwyEDdhdI2E81Rx5GCw.aYmi','luhut@maritim.go.id',0,'2025-11-21 03:13:12'),(39,'erick_thohir','$2y$12$lMeL7KuARo.f5eX5deEL6OkXxuH/HNA0IhkuBtxbMrDhbVFvmUkAa','erick@bumn.go.id',0,'2025-11-21 03:13:12'),(40,'basuki_hadimuljono','$2y$12$iQSzeMY3f2XihxbOZMqZxeUGXG96PLu/v2fHvI1nTyyT2qewnfxgy','pakbas@pupr.go.id',0,'2025-11-21 03:13:13'),(41,'megawati_soekarno','$2y$12$/O51x8YXBnFCtWQh7WXK4uRx7yVJy9qNsDER/2JaeHo4rnX8WIdJC','mega@pdip.id',0,'2025-11-21 03:13:13'),(42,'anies_baswedan','$2y$12$62phdtxAr0diXdr9IP6vGuK4jk/4t4sFyD38BZry5COtJJ9YcZEWu','anies@pendidikan.id',0,'2025-11-21 03:13:13'),(45,'ASU','$2y$10$nd6zufryjyhDruAu9eqF/OdsIViHXbLknZAb4MDN0d7XKxl9Lw2la','hhhh@gmail.com',0,'2026-10-17 14:30:22'),(46,'sal','$2y$10$lcWe3BMvJ2gvlGJO5VFYVO016dfsdLaO2ngv.GGaAfzrKChfPAV.S','sal@gmail.com',0,'2026-12-06 09:09:02'),(47,'admin','$2y$10$qIQnlI06mmtLz4F4W1/xR.3.KllQ895xyuS/cwz6WG9HOoTQ2MnVW','admin@cofi.com',1,'2026-12-06 10:42:51');
+/*!40000 ALTER TABLE `users` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
---
--- AUTO_INCREMENT untuk tabel `cafe_categories`
---
-ALTER TABLE `cafe_categories`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=50;
-
---
--- AUTO_INCREMENT untuk tabel `cafe_photos`
---
-ALTER TABLE `cafe_photos`
-  MODIFY `photo_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
-
---
--- AUTO_INCREMENT untuk tabel `users`
---
-ALTER TABLE `users`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Primary Key', AUTO_INCREMENT=45;
-
---
--- AUTO_INCREMENT untuk tabel `user_details`
---
-ALTER TABLE `user_details`
-  MODIFY `detail_id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'PK detail', AUTO_INCREMENT=34;
-
---
--- Ketidakleluasaan untuk tabel pelimpahan (Dumped Tables)
---
-
---
--- Ketidakleluasaan untuk tabel `cafe_categories`
---
-ALTER TABLE `cafe_categories`
-  ADD CONSTRAINT `cafe_categories_ibfk_1` FOREIGN KEY (`cafe_id`) REFERENCES `cafes` (`cafe_id`) ON DELETE CASCADE;
-
---
--- Ketidakleluasaan untuk tabel `cafe_photos`
---
-ALTER TABLE `cafe_photos`
-  ADD CONSTRAINT `cafe_photos_ibfk_1` FOREIGN KEY (`cafe_id`) REFERENCES `cafes` (`cafe_id`) ON DELETE CASCADE;
-
---
--- Ketidakleluasaan untuk tabel `user_details`
---
-ALTER TABLE `user_details`
-  ADD CONSTRAINT `fk_users_details` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE;
-COMMIT;
-
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-12-06 18:43:00
