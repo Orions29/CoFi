@@ -81,6 +81,13 @@
     .lbs-panel.collapsed .lbs-panel-header {
         border-radius: 13px;
     }
+    #lbsPanelBody {
+        max-height: calc(100vh - 155px);
+        overflow-y: auto;
+    }
+    body.header-hidden #lbsPanelBody {
+        max-height: calc(100vh - 78px);
+    }
     #cafeSidebar {
         z-index: 1060 !important;
         font-family: 'Segoe UI', system-ui, sans-serif;
@@ -177,7 +184,7 @@
                 </select>
             </div>
 
-            <!-- Category Filter -->
+            <!-- Category, Budget & Smart Ranking Controls -->
             <div class="mb-2">
                 <label class="form-label small fw-semibold mb-1" for="mapCategorySelect">Filter Kategori</label>
                 <select id="mapCategorySelect" class="form-select form-select-sm">
@@ -189,6 +196,28 @@
                     <option value="outdoor seating">Outdoor Seating</option>
                     <option value="pet friendly">Pet Friendly</option>
                 </select>
+            </div>
+
+            <div class="row g-2 mb-2">
+                <div class="col-6">
+                    <label class="form-label small fw-semibold mb-1" for="maxBudgetSelect">Budget Maks</label>
+                    <select id="maxBudgetSelect" class="form-select form-select-sm">
+                        <option value="0" selected>Semua</option>
+                        <option value="20000">&le; Rp 20rb</option>
+                        <option value="30000">&le; Rp 30rb</option>
+                        <option value="45000">&le; Rp 45rb</option>
+                        <option value="60000">&le; Rp 60rb</option>
+                    </select>
+                </div>
+                <div class="col-6">
+                    <label class="form-label small fw-semibold mb-1" for="sortModeSelect">Urutkan</label>
+                    <select id="sortModeSelect" class="form-select form-select-sm">
+                        <option value="smart" selected>Smart Score</option>
+                        <option value="nearest">Terdekat</option>
+                        <option value="rating">Rating Tertinggi</option>
+                        <option value="cheapest">Termurah</option>
+                    </select>
+                </div>
             </div>
 
             <!-- Geospatial Layer Toggles -->
@@ -207,7 +236,7 @@
             <!-- Nearest Cafes List -->
             <div id="lbsNearestSection">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <small class="fw-bold text-dark">Cafe Terdekat (<span id="lbsResultCount">0</span>)</small>
+                    <small class="fw-bold text-dark"><span id="lbsListHeading">Smart Ranking</span> (<span id="lbsResultCount">0</span>)</small>
                     <a href="/geospatial" class="small text-decoration-none">Analitik GI &rarr;</a>
                 </div>
                 <div id="nearestCafesList" class="d-flex flex-column gap-2">
@@ -252,6 +281,10 @@
                         <span><i class="bi bi-car-front"></i> <span id="sidebarEtaDrive">-</span> mnt</span>
                         <span><i class="bi bi-person-walking"></i> <span id="sidebarEtaWalk">-</span> mnt</span>
                     </div>
+                    <div class="d-flex justify-content-between align-items-center mt-1 pt-1 border-top">
+                        <span><strong>Harga:</strong> <span id="sidebarPriceRange">-</span></span>
+                        <span class="badge bg-success" id="sidebarSmartScore">Skor -</span>
+                    </div>
                 </div>
 
                 <div id="sidebarCategories" class="cafe-category mb-3 d-flex flex-wrap gap-1"></div>
@@ -265,7 +298,7 @@
                         <button type="button" id="btnRouteDrive" class="btn btn-sm flex-fill" style="background-color: #0d6efd; color: #fff; border: none; font-weight: 600;">
                             <i class="bi bi-sign-turn-right"></i> Rute Berkendara
                         </button>
-                        <button type="button" id="btnRouteWalk" class="btn btn-sm flex-fill" style="background-color: #ffffff; color: #0d6efd; border: 1px solid #0d6efd; font-weight: 600;">
+                        <button type="button" id="btnRouteWalk" class="btn btn-sm flex-fill" style="background-color: #ffffff; color: #0d6efd !important; border: 1px solid #0d6efd; font-weight: 600;">
                             <i class="bi bi-person-walking"></i> Jalan Kaki
                         </button>
                     </div>
@@ -277,7 +310,7 @@
 
                 <div class="d-grid gap-2">
                     <a id="btnFullDetail" href="#" class="btn btn-sm" style="background-color: #305669; color: #fff; border: none; font-weight: 600;">Lihat Halaman Full</a>
-                    <a id="btnMaps" href="#" target="_blank" class="btn btn-sm" style="background-color: #f8f9fa; color: #212529; border: 1px solid #ced4da; font-weight: 600;">
+                    <a id="btnMaps" href="#" target="_blank" class="btn btn-sm" style="background-color: #f8f9fa; color: #212529 !important; border: 1px solid #ced4da; font-weight: 600;">
                         <i class="bi bi-map"></i> Buka di Google Maps
                     </a>
                 </div>
@@ -403,26 +436,55 @@
             });
         }
 
+        function formatRupiahShort(val) {
+            const num = Number(val) || 0;
+            if (num <= 0) return '-';
+            return 'Rp ' + Math.round(num / 1000) + 'rb';
+        }
+
+        function formatRupiah(val) {
+            const num = Number(val) || 0;
+            if (num <= 0) return '-';
+            return 'Rp ' + num.toLocaleString('id-ID');
+        }
+
         function renderNearestList(cafes) {
             const listEl = document.getElementById('nearestCafesList');
+            const sortMode = document.getElementById('sortModeSelect').value;
+            const headingMap = {
+                smart: 'Smart Ranking',
+                nearest: 'Cafe Terdekat',
+                rating: 'Rating Tertinggi',
+                cheapest: 'Cafe Termurah'
+            };
+            document.getElementById('lbsListHeading').innerText = headingMap[sortMode] || 'Rekomendasi Cafe';
             document.getElementById('lbsResultCount').innerText = cafes.length;
             if (!cafes.length) {
-                listEl.innerHTML = '<div class="text-muted small p-2 text-center">Tidak ada cafe dalam radius ini.</div>';
+                listEl.innerHTML = '<div class="text-muted small p-2 text-center">Tidak ada cafe yang sesuai filter radius/budget ini.</div>';
                 return;
             }
 
-            listEl.innerHTML = cafes.slice(0, 4).map(c => `
-                <div class="lbs-cafe-item" onclick="window.focusCafe('${c.id}')">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <strong class="small text-dark">${c.name}</strong>
-                        <span class="badge bg-primary" style="font-size:0.7rem;">${c.distance_km ?? '-'} km</span>
+            listEl.innerHTML = cafes.slice(0, 5).map(c => {
+                const scoreBadge = c.smart_score !== undefined
+                    ? `<span class="badge bg-success" style="font-size:0.68rem;">Skor ${c.smart_score}</span>`
+                    : '';
+                const priceLabel = c.price_avg > 0 ? formatRupiahShort(c.price_avg) : '-';
+                return `
+                    <div class="lbs-cafe-item" onclick="window.focusCafe('${c.id}')">
+                        <div class="d-flex justify-content-between align-items-start gap-1">
+                            <strong class="small text-dark">${c.name}</strong>
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                ${scoreBadge}
+                                <span class="badge bg-primary" style="font-size:0.68rem;">${c.distance_km ?? '-'} km</span>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted mt-1" style="font-size: 0.74rem;">
+                            <span>&#9733; ${c.rating || '-'} &bull; ${priceLabel}</span>
+                            <span><i class="bi bi-car-front"></i> ~${c.eta_driving_min ?? '-'} mnt</span>
+                        </div>
                     </div>
-                    <div class="d-flex justify-content-between text-muted mt-1" style="font-size: 0.75rem;">
-                        <span><i class="bi bi-compass"></i> ${c.direction ?? '-'}</span>
-                        <span><i class="bi bi-car-front"></i> ~${c.eta_driving_min ?? '-'} mnt</span>
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         window.focusCafe = function(id) {
@@ -440,6 +502,8 @@
         function loadCafesLBS() {
             const radiusKm = parseFloat(document.getElementById('radiusSelect').value) || 0;
             const category = document.getElementById('mapCategorySelect').value;
+            const maxBudget = parseFloat(document.getElementById('maxBudgetSelect').value) || 0;
+            const sortMode = document.getElementById('sortModeSelect').value || 'smart';
             document.getElementById('radiusLabel').innerText = radiusKm > 0 ? `${radiusKm} km` : 'Semua';
 
             drawRadiusBuffer(radiusKm);
@@ -447,9 +511,11 @@
             const params = new URLSearchParams({
                 lat: userLocation.lat,
                 lng: userLocation.lng,
-                category: category
+                category: category,
+                sort: sortMode
             });
             if (radiusKm > 0) params.set('radius', radiusKm);
+            if (maxBudget > 0) params.set('max_budget', maxBudget);
 
             fetch(`/get_cafes.php?${params.toString()}`)
                 .then(res => res.json())
@@ -600,6 +666,18 @@
             document.getElementById('sidebarDirection').innerText = cafe.direction ?? '-';
             document.getElementById('sidebarEtaDrive').innerText = cafe.eta_driving_min ?? '-';
             document.getElementById('sidebarEtaWalk').innerText = cafe.eta_walking_min ?? '-';
+            document.getElementById('sidebarPriceRange').innerText = cafe.price_avg > 0
+                ? `${formatRupiah(cafe.price_avg)} (${formatRupiahShort(cafe.price_min)}–${formatRupiahShort(cafe.price_max)})`
+                : '-';
+            const scoreEl = document.getElementById('sidebarSmartScore');
+            if (cafe.smart_score !== undefined) {
+                scoreEl.innerText = `Smart Score ${cafe.smart_score}/100`;
+                scoreEl.title = cafe.score_breakdown
+                    ? `Jarak: ${cafe.score_breakdown.proximity_score} | Rating: ${cafe.score_breakdown.rating_score} | Budget: ${cafe.score_breakdown.budget_score}`
+                    : '';
+            } else {
+                scoreEl.innerText = 'Skor -';
+            }
             document.getElementById('checkinFeedback').classList.add('d-none');
 
             document.getElementById('btnFullDetail').href = `user/catalouge?searchKey=${encodeURIComponent(cafe.name)}`;
@@ -812,6 +890,8 @@
         });
 
         document.getElementById('mapCategorySelect').addEventListener('change', loadCafesLBS);
+        document.getElementById('maxBudgetSelect').addEventListener('change', loadCafesLBS);
+        document.getElementById('sortModeSelect').addEventListener('change', loadCafesLBS);
 
         document.getElementById('toggleHeatmap').addEventListener('change', (e) => {
             if (map.getLayer('cafes-heatmap-layer')) {

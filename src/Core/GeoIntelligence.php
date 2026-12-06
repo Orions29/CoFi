@@ -73,6 +73,53 @@ class GeoIntelligence
     }
 
     /**
+     * Compute a normalized Multi-Criteria LBS Smart Score (0-100) combining
+     * proximity, cafe rating, and budget/value fit.
+     *
+     * @return array{score: float, proximity_score: float, rating_score: float, budget_score: float}
+     */
+    public static function computeSmartScore(
+        float $distanceKm,
+        float $rating,
+        float $priceAvg,
+        ?float $maxBudget = null,
+        float $priceMin = 0.0
+    ): array {
+        // Proximity decay: 0 km -> 1.0, 2 km -> 0.5, 5 km -> 0.286
+        $proximityScore = 1.0 / (1.0 + (max(0.0, $distanceKm) / 2.0));
+
+        // Rating normalized [0, 1]; unrated cafes receive a neutral 0.4 baseline
+        $ratingScore = $rating > 0.0 ? min(1.0, max(0.0, $rating / 5.0)) : 0.4;
+
+        $effectivePrice = $priceAvg > 0.0 ? $priceAvg : $priceMin;
+        if ($maxBudget !== null && $maxBudget > 0.0) {
+            if ($effectivePrice <= 0.0) {
+                $budgetScore = 0.5;
+            } elseif ($effectivePrice <= $maxBudget) {
+                $budgetScore = 0.8 + 0.2 * (1.0 - ($effectivePrice / $maxBudget));
+            } else {
+                $overRatio = ($effectivePrice - $maxBudget) / $maxBudget;
+                $budgetScore = max(0.0, 0.4 - $overRatio);
+            }
+        } else {
+            // General affordability curve relative to Rp 75.000
+            $budgetScore = $effectivePrice > 0.0
+                ? max(0.2, 1.0 - min(1.0, $effectivePrice / 75000.0))
+                : 0.5;
+        }
+
+        // Weighted blend: 45% proximity, 35% rating, 20% budget/value
+        $total = (0.45 * $proximityScore) + (0.35 * $ratingScore) + (0.20 * $budgetScore);
+
+        return [
+            'score' => round($total * 100, 1),
+            'proximity_score' => round($proximityScore * 100, 1),
+            'rating_score' => round($ratingScore * 100, 1),
+            'budget_score' => round($budgetScore * 100, 1),
+        ];
+    }
+
+    /**
      * Compute geographic centroid of valid points.
      *
      * @param array<int, array{lat: float, lng: float}> $points
@@ -316,6 +363,9 @@ class GeoIntelligence
                 $props['direction'] = self::compassDirection($brng);
                 $props['eta_walking_min'] = self::estimateTravelTime($dist, 'walking');
                 $props['eta_driving_min'] = self::estimateTravelTime($dist, 'driving');
+                if (isset($cafe['smart_score'])) {
+                    $props['smart_score'] = $cafe['smart_score'];
+                }
             }
 
             $features[] = [

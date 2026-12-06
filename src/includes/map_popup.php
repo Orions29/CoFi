@@ -7,7 +7,10 @@
                 <span class="material-symbols-outlined" style="font-size: 1rem; margin-right: 3px;">coffee</span>
                 ${cafe.rating}
             </span>
-            ${cafe.distance_km !== undefined ? `<span class="badge bg-primary text-white" style="font-size:0.72rem;">${cafe.distance_km} km</span>` : ''}
+            <div class="d-flex gap-1">
+                ${cafe.smart_score !== undefined ? `<span class="badge bg-success text-white" style="font-size:0.7rem;">Skor ${cafe.smart_score}</span>` : ''}
+                ${cafe.distance_km !== undefined ? `<span class="badge bg-primary text-white" style="font-size:0.72rem;">${cafe.distance_km} km</span>` : ''}
+            </div>
         </div>
         <button onclick="window.showSidebar('${cafe.id}')" class="btn btn-sm w-100" style="background-color: #305669; color: #fff; border: none; font-size: 0.8rem; font-weight: 600;">
             Lihat Detail & Rute

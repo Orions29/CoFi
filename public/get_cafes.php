@@ -26,6 +26,14 @@ try {
         : null;
     $categoryFilter = isset($_GET['category']) ? strtolower(trim((string) $_GET['category'])) : '';
     $minRating = isset($_GET['min_rating']) && is_numeric($_GET['min_rating']) ? (float) $_GET['min_rating'] : 0.0;
+    $maxBudget = isset($_GET['max_budget']) && is_numeric($_GET['max_budget']) && (float) $_GET['max_budget'] > 0
+        ? (float) $_GET['max_budget']
+        : null;
+    $sortMode = isset($_GET['sort']) ? strtolower(trim((string) $_GET['sort'])) : 'nearest';
+    $allowedSorts = ['smart', 'nearest', 'rating', 'cheapest'];
+    if (!in_array($sortMode, $allowedSorts, true)) {
+        $sortMode = 'nearest';
+    }
     $format = isset($_GET['format']) ? strtolower(trim((string) $_GET['format'])) : 'json';
 
     $sql = "SELECT 
@@ -54,9 +62,19 @@ try {
         $lat = (float) $row['latitude'];
         $lng = (float) $row['longitude'];
         $rating = (float) ($row['rating'] ?? 0);
+        $priceMin = (float) ($row['price_min'] ?? 0);
+        $priceMax = (float) ($row['price_max'] ?? 0);
+        $priceAvg = (float) ($row['price_avg'] ?? 0);
 
         if ($rating < $minRating) {
             continue;
+        }
+
+        if ($maxBudget !== null) {
+            $effectivePrice = $priceAvg > 0.0 ? $priceAvg : $priceMin;
+            if ($effectivePrice > 0.0 && $effectivePrice > $maxBudget) {
+                continue;
+            }
         }
 
         if (!empty($row['thumbnail'])) {
@@ -82,38 +100,60 @@ try {
             'lat' => $lat,
             'lng' => $lng,
             'rating' => $rating,
-            'price_min' => (float) ($row['price_min'] ?? 0),
-            'price_max' => (float) ($row['price_max'] ?? 0),
-            'price_avg' => (float) ($row['price_avg'] ?? 0),
+            'price_min' => $priceMin,
+            'price_max' => $priceMax,
+            'price_avg' => $priceAvg,
             'desc' => substr(strip_tags((string) $row['cafe_description']), 0, 100) . '...',
             'image' => $img,
             'categories' => $cats,
         ];
 
-        // Compute LBS proximity metrics if user coordinates are supplied
+        // Compute LBS proximity & multi-criteria smart score if user coordinates are supplied
         if ($userLat !== null && $userLng !== null && $lat !== 0.0 && $lng !== 0.0) {
             $distanceKm = GeoIntelligence::haversineDistance($userLat, $userLng, $lat, $lng);
             if ($radiusKm !== null && $distanceKm > $radiusKm) {
                 continue;
             }
             $bearingDeg = GeoIntelligence::bearing($userLat, $userLng, $lat, $lng);
+            $smart = GeoIntelligence::computeSmartScore($distanceKm, $rating, $priceAvg, $maxBudget, $priceMin);
+
             $cafeItem['distance_km'] = round($distanceKm, 2);
             $cafeItem['distance_m'] = (int) round($distanceKm * 1000);
             $cafeItem['bearing_deg'] = round($bearingDeg, 1);
             $cafeItem['direction'] = GeoIntelligence::compassDirection($bearingDeg);
             $cafeItem['eta_walking_min'] = GeoIntelligence::estimateTravelTime($distanceKm, 'walking');
             $cafeItem['eta_driving_min'] = GeoIntelligence::estimateTravelTime($distanceKm, 'driving');
+            $cafeItem['smart_score'] = $smart['score'];
+            $cafeItem['score_breakdown'] = $smart;
         }
 
         $cafes[] = $cafeItem;
     }
 
-    // Sort by nearest cafe when user coordinates are provided
-    if ($userLat !== null && $userLng !== null) {
-        usort($cafes, function ($a, $b) {
-            return ($a['distance_km'] ?? INF) <=> ($b['distance_km'] ?? INF);
-        });
-    }
+    // Sort results according to selected LBS ranking mode
+    usort($cafes, function ($a, $b) use ($sortMode, $userLat, $userLng) {
+        $distA = $a['distance_km'] ?? INF;
+        $distB = $b['distance_km'] ?? INF;
+
+        if ($sortMode === 'smart' && $userLat !== null && $userLng !== null) {
+            $cmp = ($b['smart_score'] ?? 0) <=> ($a['smart_score'] ?? 0);
+            return $cmp !== 0 ? $cmp : ($distA <=> $distB);
+        }
+        if ($sortMode === 'rating') {
+            $cmp = ($b['rating'] ?? 0) <=> ($a['rating'] ?? 0);
+            return $cmp !== 0 ? $cmp : ($distA <=> $distB);
+        }
+        if ($sortMode === 'cheapest') {
+            $priceA = ($a['price_avg'] ?? 0) > 0 ? $a['price_avg'] : (($a['price_min'] ?? 0) > 0 ? $a['price_min'] : INF);
+            $priceB = ($b['price_avg'] ?? 0) > 0 ? $b['price_avg'] : (($b['price_min'] ?? 0) > 0 ? $b['price_min'] : INF);
+            $cmp = $priceA <=> $priceB;
+            return $cmp !== 0 ? $cmp : ($distA <=> $distB);
+        }
+        if ($userLat !== null && $userLng !== null) {
+            return $distA <=> $distB;
+        }
+        return 0;
+    });
 
     if ($format === 'geojson') {
         echo json_encode(GeoIntelligence::toGeoJsonFeatureCollection($cafes, $userLat, $userLng));
