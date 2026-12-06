@@ -1,6 +1,23 @@
-# CoFi
+# CoFi — Location-Based Service & Geospatial Intelligence
 
-Lightweight PHP web project for managing a cafe website (admin & public front-end).
+Web platform pencarian dan analisis spasial cafe berbasis **Location-Based Service (LBS)** dan **Geospatial Intelligence (GI)** menggunakan PHP, MySQL, Mapbox GL JS, dan Turf.js.
+
+## Fitur Location-Based Service (LBS) & Geospatial Intelligence (GI)
+
+- **Real-Time Geolocation & Pin-on-Map**: Deteksi GPS browser (`navigator.geolocation` + `GeolocateControl`) serta mode *Pin di Peta* untuk simulasi lokasi referensi.
+- **Proximity & Radius Buffer Search**: Filter cafe berdasarkan radius (`1 km`, `2 km`, `5 km`, `10 km`) menggunakan formula **Haversine** di backend (`/get_cafes.php`) dan visualisasi poligon buffer **Turf.js** di peta.
+- **In-App Routing & ETA**: Navigasi langsung di peta (Berkendara & Jalan Kaki) melalui Mapbox Directions API beserta estimasi waktu tempuh dan arah mata angin.
+- **LBS Check-In & Geofencing (500m)**: Verifikasi jarak check-in pengguna terhadap radius geofence 500 meter (`/api/geospatial_analytics.php`) dengan pencatatan ke tabel `spatial_activity_logs`.
+- **Geospatial Intelligence Hub (`/geospatial`)**: Analisis **Density Heatmap**, **4x4 Spatial Density Grid** (identifikasi *High-Density Hotspot* vs *Underserved Opportunity Zone*), **Geographic Centroid**, **Convex Hull**, **Nearest-Neighbor Analysis**, serta **Export RFC 7946 GeoJSON**.
+- **Admin Map Coordinate Picker**: Pemilihan koordinat `latitude` & `longitude` interaktif langsung dari peta saat menambah cafe (`/cafe/add`), disertai *reverse geocoding*.
+
+## Migrasi Database Tambahan (Opsional untuk Log LBS)
+
+Setelah mengimpor `src/Core/sql/cofi_cafe_db.sql`, jalankan `src/Core/sql/geospatial_migration.sql` untuk mengaktifkan tabel `spatial_activity_logs` dan indeks koordinat:
+
+```powershell
+mysql -u <db_user> -p <database_name> < src/Core/sql/geospatial_migration.sql
+```
 
 ## About
 

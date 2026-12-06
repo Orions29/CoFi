@@ -81,6 +81,11 @@ $routes = [
         'title' => 'Cafe Catalogue',
         'auth' => 'user'
     ],
+    'geospatial' => [
+        'file' => 'geospatial',
+        'title' => 'Geospatial Intelligence Hub',
+        'auth' => 'user_or_admin'
+    ],
     'cafe/details' => [
         'file' => 'admin_add_cafe',
         'title' => 'ADMIN | Tambah Cafe',
