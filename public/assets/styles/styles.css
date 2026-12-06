@@ -722,4 +722,149 @@ body {
 #updateCafeModal .modal-footer {
   background-color: #fff;
   border-top: 1px dashed #c1785a;
-}/*# sourceMappingURL=styles.css.map */
+}/* ================= Lokasi Saya & Radius Pencarian ================= */
+.map-location-panel {
+  position: absolute;
+  top: 120px;
+  left: 20px;
+  z-index: 5;
+  width: 250px;
+  padding: 14px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+  font-family: "Segoe UI", sans-serif;
+}
+.map-location-panel .location-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 10px;
+  background: #305669;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.map-location-panel .location-btn:hover:not(:disabled) {
+  background: #3d6b82;
+  transform: translateY(-1px);
+}
+.map-location-panel .location-btn:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+.map-location-panel .location-btn i {
+  font-size: 1rem;
+}
+.map-location-panel .radius-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+.map-location-panel .panel-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #8a7f72;
+}
+.map-location-panel select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #d6d0c4;
+  border-radius: 8px;
+  background: #f7f1de;
+  color: #333;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.map-location-panel select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.map-location-panel .location-status {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: #6b6257;
+}
+.map-location-panel .location-status.is-success {
+  color: #2f6b3a;
+}
+.map-location-panel .location-status.is-error {
+  color: #b42318;
+}
+.map-location-panel .reset-location {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 6px;
+  border: none;
+  background: transparent;
+  color: #305669;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.map-location-panel .reset-location:hover {
+  text-decoration: underline;
+}
+.map-location-panel.is-active .reset-location {
+  display: flex;
+}
+
+/* Marker lokasi pengguna */
+.user-location-marker {
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
+.user-location-marker .user-location-dot {
+  position: absolute;
+  inset: 4px;
+  background: #305669;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.user-location-marker .user-location-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(48, 86, 105, 0.35);
+  animation: user-location-pulse 1.8s ease-out infinite;
+}
+@keyframes user-location-pulse {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .map-location-panel {
+    top: 170px;
+    left: 12px;
+    width: calc(100% - 24px);
+    max-width: 250px;
+  }
+}
+/*# sourceMappingURL=styles.css.map */

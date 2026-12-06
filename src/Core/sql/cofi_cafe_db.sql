@@ -253,6 +253,26 @@ ALTER TABLE `user_details`
   ADD CONSTRAINT `fk_users_details` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
+-- --------------------------------------------------------
+-- Akun admin demo tambahan (ifsal, erlan, admin)
+-- Password: ifsal123 / erlan123 / admin123
+-- --------------------------------------------------------
+
+INSERT IGNORE INTO `users` (`username`, `user_password`, `user_email`, `admin_stat`) VALUES
+('ifsal', '$2y$10$LSCkwnD5Sd3pEhzNorUYnuwGMsnJ.MG6Rk22p/gfTZjBFGNWOSNpW', 'ifsal@cofi.local', 1),
+('erlan', '$2y$10$ZbnzqVF2OUK/N6xEVH6Ez.jV3WzZJoOIWOzbs3Iwd59kbyDO4JBxi', 'erlan@cofi.local', 1),
+('admin', '$2y$10$GgFW5lsfvpqJXgE5WohwHeibPdi8opfh2UlXJ6tgw4IbU5/zU1PoO', 'admin@cofi.local', 1);
+
+INSERT INTO `user_details` (`user_id`, `user_full_name`, `user_birthday`, `job`)
+SELECT `user_id`, 'Ifsal', '2000-01-01', 'Administrator' FROM `users`
+WHERE `username` = 'ifsal' AND NOT EXISTS (SELECT 1 FROM `user_details` WHERE `user_details`.`user_id` = `users`.`user_id`)
+UNION ALL
+SELECT `user_id`, 'Erlan', '2000-01-01', 'Administrator' FROM `users`
+WHERE `username` = 'erlan' AND NOT EXISTS (SELECT 1 FROM `user_details` WHERE `user_details`.`user_id` = `users`.`user_id`)
+UNION ALL
+SELECT `user_id`, 'Admin CoFi', '2000-01-01', 'Administrator' FROM `users`
+WHERE `username` = 'admin' AND NOT EXISTS (SELECT 1 FROM `user_details` WHERE `user_details`.`user_id` = `users`.`user_id`);
+
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;

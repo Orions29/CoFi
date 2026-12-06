@@ -104,16 +104,19 @@ unset($_SESSION['login_token']);
             });
         }
 
-        // 2. Logic INI yang PALING PENTING buat Category Badge
-        document
-            .querySelectorAll("#categoryCafeContainer .form-check-input")
-            .forEach((checkbox) => {
-                // wajib
-                checkbox.addEventListener("change", updateSelectedCategories);
-            });
+        // 2. Logic badge kategori (hanya jika elemen & fungsi tersedia)
+        if (
+            typeof updateSelectedCategories === "function" &&
+            document.querySelector("#categoryCafeContainer")
+        ) {
+            document
+                .querySelectorAll("#categoryCafeContainer .form-check-input")
+                .forEach((checkbox) => {
+                    checkbox.addEventListener("change", updateSelectedCategories);
+                });
 
-        // 3. PANGGILAN AWAL (BIAR BADGE MUNCUL PAS PAGE LOAD)
-        // PASTIKAN BARIS INI ADA!
-        updateSelectedCategories();
+            // 3. Panggilan awal biar badge muncul saat page load
+            updateSelectedCategories();
+        }
     });
 </script>

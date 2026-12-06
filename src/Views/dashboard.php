@@ -27,6 +27,33 @@
 <div class="main-container themap">
     <!-- Container Buat Map Sangat Penting -->
     <div id="map"></div>
+
+    <!-- Panel Lokasi Saya & Radius Pencarian -->
+    <div class="map-location-panel" id="locationPanel">
+        <button type="button" class="location-btn" id="btnMyLocation">
+            <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+            <span class="location-btn-label">Lokasi Saya</span>
+        </button>
+
+        <div class="radius-control">
+            <label class="panel-label" for="radiusSelect">Radius pencarian</label>
+            <select id="radiusSelect" disabled>
+                <option value="1000">1 km</option>
+                <option value="3000" selected>3 km</option>
+                <option value="5000">5 km</option>
+                <option value="10000">10 km</option>
+            </select>
+        </div>
+
+        <div class="location-status" id="locationStatus" role="status" aria-live="polite">
+            Aktifkan lokasi untuk mencari cafe di sekitar Anda.
+        </div>
+
+        <button type="button" class="reset-location" id="btnResetLocation">
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+            Reset lokasi &amp; radius
+        </button>
+    </div>
     <div class="offcanvas offcanvas-end" tabindex="-1" id="cafeSidebar" aria-labelledby="cafeSidebarLabel" style="width: 400px;">
         <div class="offcanvas-header">
             <h4 class="offcanvas-title" id="sidebarName">Loading...</h4>
@@ -59,7 +86,7 @@
 
     <script>
         // TOKEN MAPBOX
-        mapboxgl.accessToken = '<?= $_ENV['MAPBOX_API'] ?>';
+        mapboxgl.accessToken = '<?= htmlspecialchars($_ENV['MAPBOX_API'] ?? getenv('MAPBOX_API') ?: '', ENT_QUOTES, 'UTF-8') ?>';
         // INIT Map dari Mapbox
         const map = new mapboxgl.Map({
             container: 'map',
@@ -68,9 +95,326 @@
             zoom: 15.55,
             bearing: -110.30,
             pitch: 45,
-            antialias: true
+            antialias: true,
+            config: {
+                basemap: {
+                    // Font bawaan style "Merriweather" tidak tersedia di akun,
+                    // jadi pakai font yang tersedia agar glyph tidak 404.
+                    font: 'DIN Pro'
+                }
+            }
         });
         map.addControl(new mapboxgl.NavigationControl());
+
+        // ================= LOKASI SAYA & RADIUS PENCARIAN =================
+        const locationPanel = document.getElementById('locationPanel');
+        const btnMyLocation = document.getElementById('btnMyLocation');
+        const btnResetLocation = document.getElementById('btnResetLocation');
+        const radiusSelect = document.getElementById('radiusSelect');
+        const locationStatus = document.getElementById('locationStatus');
+
+        const RADIUS_SOURCE_ID = 'search-radius';
+        const RADIUS_FILL_LAYER = 'search-radius-fill';
+        const RADIUS_LINE_LAYER = 'search-radius-line';
+
+        // Panel di layar kecil bisa tertutup header/nav yang fixed.
+        function positionLocationPanel() {
+            if (!locationPanel) return;
+
+            if (window.innerWidth <= 768) {
+                const navTabs = document.querySelector('.navbar-tabs');
+                const headerBar = document.querySelector('.dashboard-header .container-header');
+                const bottom = Math.max(
+                    navTabs ? navTabs.getBoundingClientRect().bottom : 0,
+                    headerBar ? headerBar.getBoundingClientRect().bottom : 0
+                );
+                locationPanel.style.top = `${Math.max(bottom + 24, 150)}px`;
+            } else {
+                locationPanel.style.top = '120px';
+            }
+        }
+
+        window.addEventListener('resize', positionLocationPanel);
+        window.addEventListener('load', positionLocationPanel);
+        positionLocationPanel();
+
+        let userLocation = null;       // { lat, lng }
+        let userMarker = null;
+        let radiusReady = false;
+        let pendingRadiusUpdate = false;
+        let radiusMeters = parseInt(radiusSelect.value, 10) || 3000;
+        const cafeMarkers = [];
+
+        function formatRadius(meters) {
+            return meters >= 1000 ? `${meters / 1000} km` : `${meters} m`;
+        }
+
+        // Jarak dua koordinat dalam meter (haversine).
+        function distanceMeters(lat1, lng1, lat2, lng2) {
+            const earthRadius = 6371000;
+            const toRad = (deg) => deg * Math.PI / 180;
+            const dLat = toRad(lat2 - lat1);
+            const dLng = toRad(lng2 - lng1);
+            const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+            return 2 * earthRadius * Math.asin(Math.sqrt(a));
+        }
+
+        // Membuat polygon lingkaran untuk layer radius.
+        function circleGeoJSON(center, meters, points = 72) {
+            const earthRadius = 6378137;
+            const angular = meters / earthRadius;
+            const lat1 = center.lat * Math.PI / 180;
+            const lng1 = center.lng * Math.PI / 180;
+            const coords = [];
+
+            for (let i = 0; i <= points; i++) {
+                const bearing = (i / points) * 2 * Math.PI;
+                const lat2 = Math.asin(
+                    Math.sin(lat1) * Math.cos(angular) +
+                    Math.cos(lat1) * Math.sin(angular) * Math.cos(bearing)
+                );
+                const lng2 = lng1 + Math.atan2(
+                    Math.sin(bearing) * Math.sin(angular) * Math.cos(lat1),
+                    Math.cos(angular) - Math.sin(lat1) * Math.sin(lat2)
+                );
+                coords.push([lng2 * 180 / Math.PI, lat2 * 180 / Math.PI]);
+            }
+
+            return {
+                type: 'Feature',
+                properties: {},
+                geometry: {
+                    type: 'Polygon',
+                    coordinates: [coords]
+                }
+            };
+        }
+
+        function initRadiusLayers() {
+            if (!map.getSource(RADIUS_SOURCE_ID)) {
+                map.addSource(RADIUS_SOURCE_ID, {
+                    type: 'geojson',
+                    data: { type: 'FeatureCollection', features: [] }
+                });
+            }
+
+            if (!map.getLayer(RADIUS_FILL_LAYER)) {
+                map.addLayer({
+                    id: RADIUS_FILL_LAYER,
+                    type: 'fill',
+                    source: RADIUS_SOURCE_ID,
+                    paint: {
+                        'fill-color': '#305669',
+                        'fill-opacity': 0.12
+                    }
+                });
+            }
+
+            if (!map.getLayer(RADIUS_LINE_LAYER)) {
+                map.addLayer({
+                    id: RADIUS_LINE_LAYER,
+                    type: 'line',
+                    source: RADIUS_SOURCE_ID,
+                    paint: {
+                        'line-color': '#305669',
+                        'line-width': 2,
+                        'line-dasharray': [2, 1.5]
+                    }
+                });
+            }
+
+            radiusReady = true;
+
+            if (pendingRadiusUpdate || userLocation) {
+                updateRadiusVisuals();
+            }
+        }
+
+        function updateRadiusVisuals() {
+            if (!userLocation) return;
+
+            if (!radiusReady || !map.getSource(RADIUS_SOURCE_ID)) {
+                pendingRadiusUpdate = true;
+                return;
+            }
+
+            pendingRadiusUpdate = false;
+
+            const feature = circleGeoJSON(userLocation, radiusMeters);
+            map.getSource(RADIUS_SOURCE_ID).setData(feature);
+
+            // Fokuskan peta ke area radius.
+            const bounds = new mapboxgl.LngLatBounds();
+            feature.geometry.coordinates[0].forEach((coord) => bounds.extend(coord));
+            map.fitBounds(bounds, {
+                padding: 80,
+                maxZoom: 15.5,
+                duration: 900
+            });
+        }
+
+        function applyRadiusFilter() {
+            if (!userLocation) return;
+
+            if (!cafeMarkers.length) {
+                showLocationMessage(`Radius ${formatRadius(radiusMeters)} aktif. Data cafe belum tersedia.`);
+                return;
+            }
+
+            let inside = 0;
+
+            cafeMarkers.forEach(({ marker, cafe }) => {
+                const distance = distanceMeters(userLocation.lat, userLocation.lng, cafe.lat, cafe.lng);
+                const inRadius = distance <= radiusMeters;
+                const el = marker.getElement();
+
+                if (el) el.style.display = inRadius ? '' : 'none';
+
+                if (inRadius) {
+                    inside += 1;
+                } else {
+                    const popup = marker.getPopup();
+                    if (popup && popup.isOpen()) popup.remove();
+                }
+            });
+
+            const total = cafeMarkers.length;
+            if (inside === 0) {
+                showLocationMessage(
+                    `Tidak ada cafe dalam radius ${formatRadius(radiusMeters)}. Coba perbesar radius.`,
+                    'is-error'
+                );
+            } else {
+                showLocationMessage(
+                    `${inside} dari ${total} cafe ditemukan dalam radius ${formatRadius(radiusMeters)}.`,
+                    'is-success'
+                );
+            }
+        }
+
+        function showLocationMessage(message, type) {
+            if (!locationStatus) return;
+            locationStatus.textContent = message;
+            locationStatus.classList.remove('is-error', 'is-success');
+            if (type) locationStatus.classList.add(type);
+        }
+
+        function setLocationLoading(isLoading) {
+            btnMyLocation.disabled = isLoading;
+            btnMyLocation.classList.toggle('is-loading', isLoading);
+            btnMyLocation.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+            const label = btnMyLocation.querySelector('.location-btn-label');
+            if (label) label.textContent = isLoading ? 'Mencari lokasi...' : 'Lokasi Saya';
+        }
+
+        function ensureUserMarker(lngLat) {
+            if (!userMarker) {
+                const el = document.createElement('div');
+                el.className = 'user-location-marker';
+                el.innerHTML = '<span class="user-location-pulse"></span><span class="user-location-dot"></span>';
+                el.setAttribute('aria-label', 'Lokasi Anda');
+
+                userMarker = new mapboxgl.Marker({ element: el, anchor: 'center' })
+                    .setLngLat(lngLat)
+                    .addTo(map);
+            } else {
+                userMarker.setLngLat(lngLat);
+            }
+        }
+
+        btnMyLocation.addEventListener('click', () => {
+            if (!('geolocation' in navigator)) {
+                showLocationMessage('Browser ini tidak mendukung fitur lokasi.', 'is-error');
+                return;
+            }
+
+            if (!window.isSecureContext) {
+                showLocationMessage('Fitur lokasi membutuhkan HTTPS atau localhost. Buka lewat HTTPS untuk memakainya.', 'is-error');
+                return;
+            }
+
+            setLocationLoading(true);
+            showLocationMessage('Meminta izin lokasi...');
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    userLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+
+                    ensureUserMarker([userLocation.lng, userLocation.lat]);
+                    radiusSelect.disabled = false;
+                    locationPanel.classList.add('is-active');
+                    setLocationLoading(false);
+
+                    updateRadiusVisuals();
+                    applyRadiusFilter();
+                },
+                (error) => {
+                    setLocationLoading(false);
+
+                    const messages = {
+                        1: 'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini di browser Anda.',
+                        2: 'Lokasi tidak tersedia. Coba lagi di tempat yang sinyalnya lebih baik.',
+                        3: 'Gagal mendapatkan lokasi (timeout). Silakan coba lagi.'
+                    };
+
+                    showLocationMessage(messages[error.code] || 'Gagal mendapatkan lokasi Anda.', 'is-error');
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 12000,
+                    // Selalu ambil posisi terbaru saat tombol diklik.
+                    maximumAge: 0
+                }
+            );
+        });
+
+        radiusSelect.addEventListener('change', () => {
+            const value = parseInt(radiusSelect.value, 10);
+            radiusMeters = Number.isFinite(value) && value > 0 ? value : 3000;
+
+            if (!userLocation) {
+                showLocationMessage('Klik "Lokasi Saya" terlebih dahulu untuk memakai radius.', 'is-error');
+                return;
+            }
+
+            updateRadiusVisuals();
+            applyRadiusFilter();
+        });
+
+        btnResetLocation.addEventListener('click', () => {
+            userLocation = null;
+            pendingRadiusUpdate = false;
+
+            if (userMarker) {
+                userMarker.remove();
+                userMarker = null;
+            }
+
+            if (radiusReady && map.getSource(RADIUS_SOURCE_ID)) {
+                map.getSource(RADIUS_SOURCE_ID).setData({ type: 'FeatureCollection', features: [] });
+            }
+
+            radiusSelect.disabled = true;
+            locationPanel.classList.remove('is-active');
+            cafeMarkers.forEach(({ marker }) => {
+                const el = marker.getElement();
+                if (el) el.style.display = '';
+            });
+
+            showLocationMessage('Aktifkan lokasi untuk mencari cafe di sekitar Anda.');
+            map.flyTo({
+                center: [110.366857, -7.783231],
+                zoom: 15.55,
+                bearing: -110.30,
+                pitch: 45,
+                duration: 1200
+            });
+        });
+        // ================= END LOKASI SAYA =================
 
         // Loading Simulation
         let loadProgress = 0;
@@ -96,6 +440,9 @@
 
         // Ketika Map sudah selesai di load
         map.on('load', () => {
+            // Siapkan source & layer radius pencarian
+            initRadiusLayers();
+
             // Stop simulasi
             clearInterval(loadingInterval);
 
@@ -139,7 +486,7 @@
             document.getElementById('sidebarDesc').innerText = cafe.desc;
 
             // Updater Link
-            document.getElementById('btnFullDetail').href = `user/catalouge?searchKey=${cafe.name}`;
+            document.getElementById('btnFullDetail').href = `user/catalouge?searchKey=${encodeURIComponent(cafe.name)}`;
             document.getElementById('btnMaps').href = `https://www.google.com/maps/dir/?api=1&destination=${cafe.lat},${cafe.lng}`;
 
             // Category Generator
@@ -207,7 +554,7 @@
                                         // Bersihin enter/newline biar JS gak error
                                         echo str_replace(["\r", "\n"], '', $content);
                                         ?>`;
-                    new mapboxgl.Marker({
+                    const marker = new mapboxgl.Marker({
                             color: '#305669'
                         })
                         .setLngLat([cafe.lng, cafe.lat])
@@ -215,7 +562,13 @@
                             offset: 25
                         }).setHTML(popupHTML))
                         .addTo(map);
+
+                    // Simpan marker agar bisa difilter oleh radius lokasi.
+                    cafeMarkers.push({ marker, cafe });
                 });
+
+                // Kalau pengguna sudah mengaktifkan lokasi sebelum data selesai dimuat.
+                if (userLocation) applyRadiusFilter();
             })
             .catch(err => console.error(err));
     </script>

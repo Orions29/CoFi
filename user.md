@@ -21,6 +21,9 @@ Semua password di bawah sudah diverifikasi langsung dengan `password_verify()` t
 
 | Username | Password | Role | Keterangan |
 |---|---|---|---|
+| `ifsal` | `ifsal123` | Admin | Akun admin demo |
+| `erlan` | `erlan123` | Admin | Akun admin demo |
+| `admin` | `admin123` | Admin | Akun admin demo |
 | `orions` | Tidak diketahui | Admin | Password asli tidak tersimpan di repo, hanya hash-nya |
 
 ## Akun Tanpa Password yang Diketahui
@@ -36,6 +39,7 @@ Akun-akun ini ada di database, tetapi password plaintext-nya tidak tersedia di s
 
 ## Catatan
 
-- Akun `orions` adalah satu-satunya admin yang ada saat ini.
-- Untuk demo fitur admin (dashboard admin, user management, add/update cafe), password `orions` perlu di-reset terlebih dahulu atau dibuatkan akun admin demo baru.
+- Akun admin yang bisa langsung dipakai untuk demo: `ifsal`, `erlan`, dan `admin` (password tertera di tabel).
+- Akun `orions` juga admin, tetapi password-nya tidak diketahui karena hanya hash yang tersimpan.
+- Akun admin otomatis dibuat ulang saat database Docker diinisialisasi dari `src/Core/sql/cofi_cafe_db.sql` (misalnya setelah `docker compose down -v`).
 - Password di atas hanya untuk keperluan demo lokal. Jangan dipakai di production.
