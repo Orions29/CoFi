@@ -1,0 +1,20 @@
+.git
+.gitignore
+.gitattributes
+.vscode
+
+# Never bake secrets into the image.
+.env
+.env.docker
+.env.*
+
+# Local-only files
+archive
+logs/*
+!logs/.gitkeep
+vendor
+src/public
+tree.txt
+README.md
+*.zip
+*.log

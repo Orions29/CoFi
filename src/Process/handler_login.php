@@ -1,67 +1,92 @@
 <?php
-// kalau udah ada ga di require lagi
 require_once __DIR__ . "/../Core/database.php";
-// Querrying Section
-$selectLoginUser = "SELECT * FROM USERS U WHERE BINARY U.USERNAME=? ";
-// Execute Section
-if (isset($_POST['action']) && $_POST['action'] == 'login_attempt') {
-    // Ngecek Tokennya sama endak sama yang dikirim
-    if (hash_equals($_POST['login_token_attempt'], $_SESSION['login_token'])) {
-        $stmt_selectLoginUser = $sqlConn->prepare($selectLoginUser);
-        $stmt_selectLoginUser->bind_param('s', $_POST['usernameLogin']);
-        try {
-            $stmt_selectLoginUser->execute();
-            $result_selectLoginUser = $stmt_selectLoginUser->get_result();
-            $rows_selectLoginUser = $result_selectLoginUser->fetch_assoc();
-            // Login Logic
-            // kalau ada usernya
-            if (!empty($rows_selectLoginUser)) {
-                if (password_verify($_POST['passwordLogin'], $rows_selectLoginUser['user_password'])) {
-                    // Ngambil ID baru session agar kena pembatasan
-                    session_regenerate_id();
-                    $_SESSION['is_logged_in'] = true;
-                    $_SESSION['username'] = $rows_selectLoginUser['username'];
-                    // Pengendali admin atau user
-                    $_SESSION['user_role'] = ($rows_selectLoginUser['admin_stat'] == 1) ? 'admin' : 'user';
-                    // Close Jan Lup
-                    $stmt_selectLoginUser->close();
-                    $sqlConn->close();
-                    // Kalau Bener Logged In
-                    header("Location: /");
-                    exit();
-                } else {
-                    $_SESSION['alert'][] = [
-                        'type' => 'login_failed',
-                        'message' => 'Password Wrong'
-                    ];
-                }
-            } else {
-                $_SESSION['alert'][] = [
-                    'type' => 'login_failed',
-                    'message' => 'Username Not Found'
-                ];
-            }
-        } catch (\Throwable $th) {
-            error_log("loginAttemptFailed - " . $th . ' ' . date('d-m-Y H:i:s'));
-        }
-        // Ngeclose Koneksi
-        $stmt_selectLoginUser->close();
-        $sqlConn->close();
-    } else {
+
+// Pastikan request memang proses login.
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_POST['action'] ?? '') !== 'login_attempt') {
+    header("Location: /login");
+    exit();
+}
+
+if (!$sqlConn) {
+    $_SESSION['alert'][] = [
+        'type' => 'login_failed',
+        'message' => 'Database sedang tidak tersedia. Coba lagi nanti.'
+    ];
+    header("Location: /login");
+    exit();
+}
+
+$username = trim((string) ($_POST['usernameLogin'] ?? ''));
+$password = (string) ($_POST['passwordLogin'] ?? '');
+
+// Jangan pernah memanggil hash_equals dengan nilai null.
+$postedToken = (string) ($_POST['login_token_attempt'] ?? '');
+$sessionToken = (string) ($_SESSION['login_token'] ?? '');
+
+if ($sessionToken === '' || $postedToken === '' || !hash_equals($sessionToken, $postedToken)) {
+    $_SESSION['alert'][] = [
+        'type' => 'login_failed',
+        'message' => 'Sesi login kedaluwarsa. Silakan coba lagi.'
+    ];
+    header("Location: /login");
+    exit();
+}
+
+if ($username === '' || $password === '') {
+    $_SESSION['alert'][] = [
+        'type' => 'login_failed',
+        'message' => 'Username dan password wajib diisi.'
+    ];
+    header("Location: /login");
+    exit();
+}
+
+$redirectTo = '/login';
+$stmt = null;
+
+try {
+    // Nama tabel harus lowercase: Linux/MariaDB membedakan huruf besar-kecil.
+    $stmt = $sqlConn->prepare("SELECT * FROM users WHERE BINARY username = ? LIMIT 1");
+    $stmt->bind_param('s', $username);
+    $stmt->execute();
+    $user = $stmt->get_result()->fetch_assoc();
+
+    if (!$user) {
         $_SESSION['alert'][] = [
             'type' => 'login_failed',
-            'message' => 'invalid_token'
+            'message' => 'Username tidak ditemukan.'
         ];
-    }
-} else {
-    $_SESSION['alert'][] = [
-        'type' => 'ngapain_ini',
-        'messege' => 'Iso Mbobol Post cah!!'
-    ];
-}
-// Section Wajib di dsetiap Handler
-// Ngeredirect ke Dashboard
+    } elseif (!password_verify($password, $user['user_password'])) {
+        $_SESSION['alert'][] = [
+            'type' => 'login_failed',
+            'message' => 'Password salah.'
+        ];
+    } else {
+        // Cegah session fixation.
+        session_regenerate_id(true);
 
-// NOTE - Harusnya ga sampe sini
-header("Location: /login");
+        $_SESSION['is_logged_in'] = true;
+        $_SESSION['user_id'] = (int) $user['user_id'];
+        $_SESSION['username'] = $user['username'];
+        $_SESSION['user_role'] = ((int) $user['admin_stat'] === 1) ? 'admin' : 'user';
+
+        unset($_SESSION['login_token']);
+        $redirectTo = '/';
+    }
+} catch (\Throwable $th) {
+    error_log("loginAttemptFailed - " . $th->getMessage() . ' ' . date('d-m-Y H:i:s'));
+    $_SESSION['alert'][] = [
+        'type' => 'login_failed',
+        'message' => 'Terjadi kesalahan sistem. Coba lagi nanti.'
+    ];
+} finally {
+    if ($stmt instanceof mysqli_stmt) {
+        $stmt->close();
+    }
+    if ($sqlConn instanceof mysqli) {
+        $sqlConn->close();
+    }
+}
+
+header("Location: " . $redirectTo);
 exit();

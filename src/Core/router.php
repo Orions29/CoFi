@@ -3,6 +3,20 @@
 // Nangkep Post
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $handlerAction = $_POST['action'];
+
+    // Semua aksi admin wajib punya session admin, walaupun handler-nya
+    // sebenarnya dipanggil sebelum pengecekan route di bawah.
+    $adminActions = [
+        'add_cafe_attempt',
+        'update_cafe_attempt',
+        'delete_cafe_attempt',
+        'delete_user',
+    ];
+
+    if (in_array($handlerAction, $adminActions, true)) {
+        cofi_require_admin();
+    }
+
     switch ($handlerAction) {
         case 'login_attempt':
             require __DIR__ . "/../Process/handler_login.php";
@@ -115,6 +129,7 @@ $routeKey = $requestUri ?: 'index';
 
 if (!isset($routes[$routeKey])) {
     $routeKey = '404';
+    http_response_code(404);
 }
 
 // Ambil info rute yang valid
@@ -176,7 +191,7 @@ if ($authRule === 'user_or_admin' && $userRole === 'guest') {
 $includesDir = __DIR__ . "/../includes/";
 $viewsDir = __DIR__ . "/../Views/";
 $viewsDirAdmin = __DIR__ . "/../Views/admin/";
-$uploadDir = __DIR__ . "/../../uploads";
+$uploadDir = __DIR__ . "/../../public/uploads";
 
 if ($page === 'logout_handler') {
     require __DIR__ . "/../Process/destroyer.php";
@@ -198,4 +213,5 @@ if ($isAdmin && str_starts_with($page, 'admin_')) {
 if (!file_exists($viewFile)) {
     $viewFile = $viewsDir . "404.php";
     $pageTitle = $routes['404']['title']; // Ambil title 404
+    http_response_code(404);
 }

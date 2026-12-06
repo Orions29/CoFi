@@ -1,6 +1,6 @@
 <?php
 // Salting Procedure
-$loginSalt = $_ENV['LOGIN_SALT'];
+$loginSalt = (string) ($_ENV['LOGIN_SALT'] ?? '');
 $_SESSION['login_token'] = $loginSalt . bin2hex(random_bytes(20));
 unset($_SESSION['regis_token']);
 ?>
@@ -29,7 +29,7 @@ unset($_SESSION['regis_token']);
             <div class="form-main-container">
                 <form action="/" method="post">
                     <input type="hidden" name="action" value="login_attempt">
-                    <input type="hidden" name="login_token_attempt" value="<?= $_SESSION['login_token'] ?>">
+                    <input type="hidden" name="login_token_attempt" value="<?= htmlspecialchars($_SESSION['login_token'], ENT_QUOTES, 'UTF-8') ?>">
                     <div class="mb-3">
                         <label for="" class="form-label">Username</label>
                         <input type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" name="usernameLogin" placeholder="coffeMaser29" required>

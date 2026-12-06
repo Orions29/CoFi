@@ -10,5 +10,8 @@ $dotenv->safeLoad();
 
 session_start();
 
+// Helper auth & CSRF
+require __DIR__ . "/auth.php";
+
 // Ngambil Router
 require __DIR__ . "/router.php";

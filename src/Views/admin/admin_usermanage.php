@@ -2,30 +2,42 @@
 require_once __DIR__ . "/../../Core/database.php";
 
 // Logic Searching
-$searchKey = $_GET['searchKey'] ?? '';
-$query = "SELECT * FROM users u";
-if (!empty($searchKey)) {
-    $query .= " WHERE username LIKE ?";
-}
-try {
-    if ($searchKey == 'upload Dummy Data') {
-        include __DIR__ . "/../../Process/dummyData.php";
-        exit();
-    }
-    $stmt = $sqlConn->prepare($query);
-    if (!empty($searchKey)) {
-        $searchTerm = "%{$searchKey}%";
-        $stmt->bind_param("s", $searchTerm);
-    }
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $userRows = $result->fetch_all(MYSQLI_ASSOC);
-    $stmt->close();
-} catch (\Throwable $th) {
-    throw $th;
-}
+$searchKey = trim((string) ($_GET['searchKey'] ?? ''));
+$userRows = [];
 
-$sqlConn->close();
+if (!$sqlConn) {
+    $_SESSION['alert'][] = [
+        'type' => 'error',
+        'message' => 'Database sedang tidak tersedia. Coba lagi nanti.'
+    ];
+} else {
+    $query = "SELECT * FROM users u";
+    if ($searchKey !== '') {
+        $query .= " WHERE username LIKE ?";
+    }
+
+    try {
+        $stmt = $sqlConn->prepare($query);
+        if ($searchKey !== '') {
+            $searchTerm = "%{$searchKey}%";
+            $stmt->bind_param("s", $searchTerm);
+        }
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $userRows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+        $stmt->close();
+    } catch (\Throwable $th) {
+        error_log('admin_usermanage error: ' . $th->getMessage());
+        $_SESSION['alert'][] = [
+            'type' => 'error',
+            'message' => 'Gagal mengambil data user.'
+        ];
+    } finally {
+        if ($sqlConn instanceof mysqli) {
+            $sqlConn->close();
+        }
+    }
+}
 ?>
 <div class="title-container text-center mb-2">
     <h1 class="brand-title" style="color: var(--ca-primary);">User Manage</h1>
@@ -37,7 +49,7 @@ $sqlConn->close();
             <div class="form-wrapper d-flex justify-content-center">
                 <form action="/admin/usermanage" method="get">
                     <div class="mb-3 form-floating d-flex justify-content-center align-items-center">
-                        <input type="search" class="form-control" id="searchKey" placeholder="Cari User" name="searchKey">
+                        <input type="search" class="form-control" id="searchKey" placeholder="Cari User" name="searchKey" value="<?= htmlspecialchars($searchKey, ENT_QUOTES, 'UTF-8') ?>">
                         <label for="searchKey">Cari User</label>
                         <button class="btn " type="submit">Cari</button>
                     </div>
@@ -85,24 +97,25 @@ $sqlConn->close();
                         <tr style="background-color:<?= ($row['admin_stat']) ? '#b7e5cd85' : '#f7f1de' ?> ;">
                             <td>
                                 <?php
-                                echo $row['user_id'];
+                                echo (int) $row['user_id'];
                                 ?>
                             </td>
                             <td>
                                 <?php
-                                echo $row['username'];
-                                echo $row['username'] == $_SESSION['username'] ? " <span style='font-size: 15px; margin-left:4px;'> (it's You) </span>" : "";
+                                echo htmlspecialchars((string) $row['username'], ENT_QUOTES, 'UTF-8');
+                                echo $row['username'] === ($_SESSION['username'] ?? '') ? " <span style='font-size: 15px; margin-left:4px;'> (it's You) </span>" : "";
                                 ?>
                             </td>
                             <td>
                                 <?php
-                                echo $row['user_email'];
+                                echo htmlspecialchars((string) $row['user_email'], ENT_QUOTES, 'UTF-8');
                                 ?>
                             </td>
                             <td>
                                 <div class="action-container d-flex justify-content-center" style="gap: 5px;">
                                     <form action="" method="post" class="">
-                                        <input type="hidden" name="user_id" value="<?= $row['user_id'] ?>">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(cofi_csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="user_id" value="<?= (int) $row['user_id'] ?>">
                                         <button
                                             type="submit"
                                             name="action"

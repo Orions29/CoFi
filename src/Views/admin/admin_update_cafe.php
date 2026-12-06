@@ -1,6 +1,10 @@
 <?php
 require_once __DIR__ . "/../../Core/database.php";
 
+if (!$sqlConn) {
+    return;
+}
+
 // MASTER KATEGORI
 $availableCategories = [
     "productivity"      => ["icon" => "<i class=\"bi bi-laptop\"></i>", "label" => "Productivity"],
@@ -23,9 +27,10 @@ $catStmt = $sqlConn->prepare("SELECT category_name FROM cafe_categories WHERE ca
 // HELPER FUNCTION 
 function renderCoffeeRating($rating, $max = 5)
 {
+    $rating = (float) $rating;
     $html = "<div class='coffee-rating' style='color: #fcb53b;'>";
     for ($i = 1; $i <= $max; $i++) {
-        $icon = $i <= $rating ? "coffee" : "coffee";
+        $icon = "coffee";
         $style = $i <= $rating ? "font-variation-settings: 'FILL' 1;" : "opacity: 0.4;";
         $html .= "<span class='material-symbols-outlined' style='$style'>$icon</span>";
     }
@@ -88,14 +93,15 @@ function renderCoffeeRating($rating, $max = 5)
                         $encodedKategori = htmlspecialchars(json_encode($kategori), ENT_QUOTES, 'UTF-8');
                         // String untuk filter JS (lowercase)
                         $catString = strtolower(implode(" ", $kategori));
+                        $catStringEscaped = htmlspecialchars($catString, ENT_QUOTES, 'UTF-8');
 
-                        $nama = htmlspecialchars($cafe['cafe_name']);
-                        $deskripsi = htmlspecialchars($cafe['cafe_description']);
-                        $min = number_format($cafe['price_min'], 0, ',', '.');
-                        $max = number_format($cafe['price_max'], 0, ',', '.');
+                        $nama = htmlspecialchars((string) $cafe['cafe_name'], ENT_QUOTES, 'UTF-8');
+                        $deskripsi = htmlspecialchars((string) $cafe['cafe_description'], ENT_QUOTES, 'UTF-8');
+                        $min = number_format((float) $cafe['price_min'], 0, ',', '.');
+                        $max = number_format((float) $cafe['price_max'], 0, ',', '.');
                     ?>
 
-                        <div class="cafe-card cafe-item mb-4" data-name="<?= strtolower($nama) ?>" data-category="<?= $catString ?>">
+                        <div class="cafe-card cafe-item mb-4" data-name="<?= strtolower($nama) ?>" data-category="<?= $catStringEscaped ?>">
                             <div id="carouselCafe<?= $id ?>" class="carousel slide" data-bs-ride="carousel">
                                 <div class="carousel-indicators">
                                     <?php foreach ($photos as $idx => $p): ?>
@@ -106,7 +112,7 @@ function renderCoffeeRating($rating, $max = 5)
                                     <?php if (!empty($photos)): ?>
                                         <?php foreach ($photos as $idx => $p): ?>
                                             <div class="carousel-item <?= $idx === 0 ? 'active' : '' ?>">
-                                                <img src="<?= $p ?>" class="d-block  cafeCarouselImg" alt="Cafe Photo">
+                                                <img src="<?= htmlspecialchars($p, ENT_QUOTES, 'UTF-8') ?>" class="d-block  cafeCarouselImg" alt="Cafe Photo">
                                             </div>
                                         <?php endforeach; ?>
                                     <?php else: ?>
@@ -163,7 +169,8 @@ function renderCoffeeRating($rating, $max = 5)
                                 <?php endif; ?>
 
                                 <div class="action-buttons">
-                                    <form method="POST" onsubmit="return confirm('Yakin hapus <?= $nama ?>?');" style="margin:0;">
+                                    <form method="POST" onsubmit="return confirm('Yakin hapus cafe ini?');" style="margin:0;">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(cofi_csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
                                         <input type="hidden" name="action" value="delete_cafe_attempt">
                                         <input type="hidden" name="id" value="<?= $id ?>">
                                         <button class="btn btn-danger text-white"><i class="bi bi-trash"></i> Delete</button>
@@ -210,6 +217,7 @@ function renderCoffeeRating($rating, $max = 5)
             </div>
 
             <form action="" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(cofi_csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="action" value="update_cafe_attempt">
                 <input type="hidden" name="id" id="upd-id">
 
@@ -463,11 +471,20 @@ function renderCoffeeRating($rating, $max = 5)
                     photos.forEach((src, idx) => {
                         const item = document.createElement("div");
                         item.className = "carousel-item" + (idx === 0 ? " active" : "");
-                        item.innerHTML = `<img src="${src}" class="d-block w-100" data-src="${src}" style="height: 80px; object-fit: cover; cursor:pointer;">`;
-                        carouselInner.appendChild(item);
-                        item.querySelector("img").addEventListener("click", function() {
+
+                        const img = document.createElement("img");
+                        img.className = "d-block w-100";
+                        img.src = src;
+                        img.dataset.src = src;
+                        img.style.height = "80px";
+                        img.style.objectFit = "cover";
+                        img.style.cursor = "pointer";
+                        img.addEventListener("click", function() {
                             preview.src = this.dataset.src;
                         });
+
+                        item.appendChild(img);
+                        carouselInner.appendChild(item);
                     });
                 } else {
                     carouselInner.innerHTML = `<div class="carousel-item active"><img src="/assets/img/placeholder.png" class="d-block w-100" style="height: 80px; object-fit: cover;"></div>`;

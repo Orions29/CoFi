@@ -1,6 +1,6 @@
 <?php
 // Salting Procedure
-$loginSalt = $_ENV['ADD_CAFE_SALT'] ?? null;
+$loginSalt = (string) ($_ENV['ADD_CAFE_SALT'] ?? '');
 $_SESSION['add_cafe_token'] = $loginSalt . bin2hex(random_bytes(20));
 ?>
 <div class="title-container text-center mb-4">
@@ -11,7 +11,7 @@ $_SESSION['add_cafe_token'] = $loginSalt . bin2hex(random_bytes(20));
     <div class="form-container" id="edit-cafe-wrapper">
         <form action="/cafe/add" method="post" enctype="multipart/form-data">
             <!-- Token Adding -->
-            <input type="hidden" name="add_cafe_token_attempt" value="<?= $_SESSION['add_cafe_token'] ?>">
+            <input type="hidden" name="add_cafe_token_attempt" value="<?= htmlspecialchars($_SESSION['add_cafe_token'], ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="action" value="add_cafe_attempt">
             <div class="main-form-wrapper cafe-form-wrapper">
                 <div class="left-wrapper wrapper">
@@ -45,7 +45,7 @@ $_SESSION['add_cafe_token'] = $loginSalt . bin2hex(random_bytes(20));
                     </div>
                     <div class=" cafe-rating mb-3" id="ratingContainerAdd">
                         <label for="ratingCafeAdd" class="form-label regis">Rating</label>
-                        <input type="number" step="0.1" class="form-control" id="ratingCafeAdd" name="ratingCafeAdd" placeholder="0" required ">
+                        <input type="number" step="0.1" class="form-control" id="ratingCafeAdd" name="ratingCafeAdd" placeholder="0" required>
                     </div>
         
                     <div class=" mb-2" id="categoryCafeContainer">
@@ -122,21 +122,21 @@ $_SESSION['add_cafe_token'] = $loginSalt . bin2hex(random_bytes(20));
                             <label for="fullNameRegis" class="form-label regis">Max Pricing</label>
                             <div class="input-group cafe-rating mb-3" id="maxPriceContainer">
                                 <span class="input-group-text" id="basic-addon1">Rp</span>
-                                <input type="number" step="500" class="form-control" id="maxPrice" name="maxPriceAdd" placeholder="0" required ">
+                                <input type="number" step="500" class="form-control" id="maxPrice" name="maxPriceAdd" placeholder="0" required>
                             </div>
                         </div>
                         <div class=" min-price-container price-container">
                                 <label for="fullNameRegis" class="form-label regis">Min Pricing</label>
                                 <div class="input-group cafe-rating mb-3" id="minPriceContainer">
                                     <span class="input-group-text" id="basic-addon1">Rp</span>
-                                    <input type="number" step="500" class="form-control" id="minPrice" name="minPriceAdd" placeholder="0" required ">
+                                    <input type="number" step="500" class="form-control" id="minPrice" name="minPriceAdd" placeholder="0" required>
                                 </div>
                         </div>
                         <div class=" avg-price-container price-container">
                                     <label for="fullNameRegis" class="form-label regis">Average Pricing</label>
                                     <div class="input-group cafe-rating mb-3" id="avgPriceContainer">
                                         <span class="input-group-text" id="basic-addon1">Rp</span>
-                                        <input type="number" step="500" class="form-control" id="avgPrice" name="avgPriceAdd" placeholder="0" required ">
+                                        <input type="number" step="500" class="form-control" id="avgPrice" name="avgPriceAdd" placeholder="0" required>
                                     </div>
                         </div>
                     </div>
@@ -153,7 +153,7 @@ $_SESSION['add_cafe_token'] = $loginSalt . bin2hex(random_bytes(20));
                                 </div>
                             </div>
                             <div class="add-cafe-container">
-                                <button class="btn btn-submit add-cafe mt-2 mb-2" type=" submit">
+                                <button class="btn btn-submit add-cafe mt-2 mb-2" type="submit">
                                     Add Cafe
                                 </button>
                             </div>

@@ -1,6 +1,7 @@
 /.vscode
 /archive
 .env
+.env.docker
 
 # LOGS CONFIG
 /logs/*

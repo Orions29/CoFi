@@ -1,87 +1,147 @@
 <?php
 require_once __DIR__ . "/../Core/database.php";
 
-// Querry Nambahin Users dan User_details
-$insertNewUser = "INSERT INTO USERS 
-                 (USERNAME ,USER_PASSWORD ,USER_EMAIL) VALUES (?,?,?)";
-$insertNewUserDetails = "INSERT INTO USER_DETAILS 
-                        (USER_BIRTHDAY, USER_FULL_NAME ,JOB, USER_ID) VALUES (?,?,?,?)";
-
-if (isset($_POST['action']) && $_POST['action'] == 'regis_attempt') {
-    $selectUsers = "SELECT username FROM users WHERE username = ?";
-    $stmt_selectUsers = $sqlConn->prepare($selectUsers);
-    $stmt_selectUsers->bind_param("s", $_POST['usernameRegis']); // Bind dulu!
-    $stmt_selectUsers->execute(); // Baru execute kosong
-    $result = $stmt_selectUsers->get_result();
-
-    if ($result->num_rows > 0) {
-        $stmt_selectUsers->close();
-        $_SESSION['alert'][] = [
-            'type' => 'regis_failed',
-            'message' => 'Username already taken, Cari yang lain Cah.'
-        ];
-        header("Location: /register");
-        exit();
-    }
-    $stmt_selectUsers->close();
-
-    if (hash_equals($_POST['regis_token_attempt'] ?? '', $_SESSION['regis_token'] ?? '')) {
-        // Mulai Eksekusi Querry
-        $sqlConn->begin_transaction();
-
-        try {
-            // Insert User Utama
-            $stmt_insertNewUser = $sqlConn->prepare($insertNewUser);
-            $hashedPassword = password_hash($_POST['passwordRegis'], PASSWORD_DEFAULT);
-            $stmt_insertNewUser->bind_param("sss", $_POST['usernameRegis'], $hashedPassword, $_POST['userEmailRegis']);
-            $stmt_insertNewUser->execute();
-            $stmt_insertNewUser->close();
-
-            // Ambil ID terakhir dari Eksekusi sebelumnya 
-            $last_insert_id = $sqlConn->insert_id;
-
-            // Insert Details
-            $stmt_insertNewUserDetails = $sqlConn->prepare($insertNewUserDetails);
-            $stmt_insertNewUserDetails->bind_param("sssi", $_POST['birthRegis'], $_POST['fullNameRegis'], $_POST['jobRegis'], $last_insert_id);
-            $stmt_insertNewUserDetails->execute();
-            $stmt_insertNewUserDetails->close();
-
-            // kalau gaada Problemo harusnya langsung bisa di commit
-            $sqlConn->commit();
-            // Throw Alert Success
-            $_SESSION['alert_success'][] = [
-                'type' => 'Registration Complete',
-                'message' => 'Akun berhasil dibuat!'
-            ];
-            header("Location: /login");
-            exit();
-        } catch (\Throwable $th) {
-            $sqlConn->rollback();
-            error_log("Regis Error: " . $th->getMessage());
-            $_SESSION['alert'][] = [
-                'type' => 'regis_failed',
-                'message' => 'System error. Coba lagi nanti ya.'
-            ];
-            header("Location: /register");
-            exit();
-        }
-    } else {
-        // Token salah
-        error_log("TokenViolation_regis - " . date('d-m-Y H:i:s'));
-        $_SESSION['alert'][] = [
-            'type' => 'security_alert',
-            'message' => 'Invalid Token.'
-        ];
-        header("Location: /register");
-        exit();
-    }
-} else {
-    // NOTE - Kalau action bisa dirubah sus banget ini
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_POST['action'] ?? '') !== 'regis_attempt') {
     $_SESSION['alert'][] = [
         'type' => 'ngapain_ini',
         'message' => 'Iso Mbobol Post cah!!'
     ];
-    error_log("HTTPS_POST_Violation - " . __DIR__ . date('d-m-Y H:i:s'));
     header("Location: /register");
     exit();
 }
+
+if (!$sqlConn) {
+    $_SESSION['alert'][] = [
+        'type' => 'regis_failed',
+        'message' => 'Database sedang tidak tersedia. Coba lagi nanti.'
+    ];
+    header("Location: /register");
+    exit();
+}
+
+$username = trim((string) ($_POST['usernameRegis'] ?? ''));
+$email = trim((string) ($_POST['userEmailRegis'] ?? ''));
+$password = (string) ($_POST['passwordRegis'] ?? '');
+$fullName = trim((string) ($_POST['fullNameRegis'] ?? ''));
+$birth = (string) ($_POST['birthRegis'] ?? '');
+$job = (string) ($_POST['jobRegis'] ?? '');
+$postedToken = (string) ($_POST['regis_token_attempt'] ?? '');
+$sessionToken = (string) ($_SESSION['regis_token'] ?? '');
+
+if ($sessionToken === '' || $postedToken === '' || !hash_equals($sessionToken, $postedToken)) {
+    error_log("TokenViolation_regis - " . date('d-m-Y H:i:s'));
+    $_SESSION['alert'][] = [
+        'type' => 'security_alert',
+        'message' => 'Token keamanan tidak valid. Silakan coba lagi.'
+    ];
+    header("Location: /register");
+    exit();
+}
+
+if ($username === '' || $email === '' || $password === '' || $fullName === '' || $birth === '') {
+    $_SESSION['alert'][] = [
+        'type' => 'regis_failed',
+        'message' => 'Semua data wajib diisi.'
+    ];
+    header("Location: /register");
+    exit();
+}
+
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $_SESSION['alert'][] = [
+        'type' => 'regis_failed',
+        'message' => 'Format email tidak valid.'
+    ];
+    header("Location: /register");
+    exit();
+}
+
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $birth)) {
+    $_SESSION['alert'][] = [
+        'type' => 'regis_failed',
+        'message' => 'Format tanggal lahir tidak valid.'
+    ];
+    header("Location: /register");
+    exit();
+}
+
+$stmt = null;
+$stmtInsertUser = null;
+$stmtInsertDetails = null;
+$redirectTo = '/register';
+
+try {
+    // Nama tabel lowercase supaya kompatibel dengan MariaDB di Linux.
+    $stmt = $sqlConn->prepare("SELECT username FROM users WHERE username = ? LIMIT 1");
+    $stmt->bind_param("s", $username);
+    $stmt->execute();
+
+    if ($stmt->get_result()->num_rows > 0) {
+        $_SESSION['alert'][] = [
+            'type' => 'regis_failed',
+            'message' => 'Username sudah dipakai, cari yang lain ya.'
+        ];
+        $stmt->close();
+        $stmt = null;
+        header("Location: /register");
+        exit();
+    }
+    $stmt->close();
+    $stmt = null;
+
+    $sqlConn->begin_transaction();
+
+    $stmtInsertUser = $sqlConn->prepare(
+        "INSERT INTO users (username, user_password, user_email) VALUES (?, ?, ?)"
+    );
+    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+    $stmtInsertUser->bind_param("sss", $username, $hashedPassword, $email);
+    $stmtInsertUser->execute();
+    $lastInsertId = (int) $sqlConn->insert_id;
+    $stmtInsertUser->close();
+    $stmtInsertUser = null;
+
+    $stmtInsertDetails = $sqlConn->prepare(
+        "INSERT INTO user_details (user_birthday, user_full_name, job, user_id) VALUES (?, ?, ?, ?)"
+    );
+    $stmtInsertDetails->bind_param("sssi", $birth, $fullName, $job, $lastInsertId);
+    $stmtInsertDetails->execute();
+
+    $sqlConn->commit();
+
+    $_SESSION['alert_success'][] = [
+        'type' => 'Registration Complete',
+        'message' => 'Akun berhasil dibuat! Silakan login.'
+    ];
+    $redirectTo = '/login';
+} catch (\Throwable $th) {
+    if ($sqlConn instanceof mysqli) {
+        try {
+            $sqlConn->rollback();
+        } catch (\Throwable $ignored) {
+            // Tidak ada transaksi aktif.
+        }
+    }
+
+    error_log("Regis Error: " . $th->getMessage());
+    $_SESSION['alert'][] = [
+        'type' => 'regis_failed',
+        'message' => 'Gagal membuat akun. Coba lagi nanti.'
+    ];
+} finally {
+    if ($stmt instanceof mysqli_stmt) {
+        $stmt->close();
+    }
+    if ($stmtInsertUser instanceof mysqli_stmt) {
+        $stmtInsertUser->close();
+    }
+    if ($stmtInsertDetails instanceof mysqli_stmt) {
+        $stmtInsertDetails->close();
+    }
+    if ($sqlConn instanceof mysqli) {
+        $sqlConn->close();
+    }
+}
+
+header("Location: " . $redirectTo);
+exit();
