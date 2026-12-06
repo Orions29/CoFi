@@ -80,9 +80,73 @@ $recentCafes = $sqlConn->query($sqlRecent);
                     <?php endif; ?>
                 </div>
             </div>
-            <div class="next-feat d-flex align-items-center">
-                <h1>Coming Soon Admin Tool</h1>
+            <div class="next-feat d-flex flex-column justify-content-center p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                    <h2 class="mb-0" style="color: var(--ca-primary);"><i class="bi bi-globe-asia-australia"></i> Geospatial Intelligence Summary</h2>
+                    <div class="d-flex gap-2">
+                        <button type="button" id="btnImportOsm" class="btn btn-sm btn-success">
+                            <i class="bi bi-cloud-download"></i> Impor Cafe dari Internet (OSM)
+                        </button>
+                        <a href="/geospatial" class="btn btn-sm btn-primary">Buka Geo-Intelligence Hub &rarr;</a>
+                    </div>
+                </div>
+                <div id="adminGiSummary" class="row g-2 small">
+                    <div class="col-md-4">
+                        <div class="p-2 rounded bg-light border">
+                            <div class="text-muted">Avg. Nearest Neighbor</div>
+                            <strong id="adminAvgNn">- km</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 rounded bg-light border">
+                            <div class="text-muted">Geographic Centroid</div>
+                            <strong id="adminCentroid">-</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 rounded bg-light border">
+                            <div class="text-muted">LBS Logs (Check-in / Rute)</div>
+                            <strong id="adminLbsLogs">0</strong>
+                        </div>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <div class="alert alert-info py-2 mb-0" id="adminHotspotText">Memuat insight spasial...</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
+<script>
+    fetch('/api/geospatial_analytics.php')
+        .then(r => r.json())
+        .then(data => {
+            if (!data.analytics) return;
+            const a = data.analytics;
+            const act = data.activity_summary;
+            document.getElementById('adminAvgNn').innerText = `${a.avg_nearest_neighbor_km} km`;
+            document.getElementById('adminCentroid').innerText = a.centroid ? `${a.centroid.lat}, ${a.centroid.lng}` : '-';
+            document.getElementById('adminLbsLogs').innerText = `${act.total_logs} (${act.checkins} check-in, ${act.route_requests} rute)`;
+            document.getElementById('adminHotspotText').innerText = a.hotspot_summary;
+        })
+        .catch(() => {
+            document.getElementById('adminHotspotText').innerText = 'Gagal memuat ringkasan Geospatial Intelligence.';
+        });
+
+    document.getElementById('btnImportOsm')?.addEventListener('click', async function() {
+        const btn = this;
+        btn.disabled = true;
+        btn.innerText = 'Mengimpor dari OpenStreetMap...';
+        try {
+            const res = await fetch('/api/import_osm_cafes.php?limit=25');
+            const data = await res.json();
+            if (data.error) throw new Error(data.error);
+            alert(`Berhasil mengimpor ${data.imported} cafe baru dari OpenStreetMap (${data.skipped_duplicates} duplikat dilewati).`);
+            location.reload();
+        } catch (err) {
+            alert('Gagal impor: ' + err.message);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-cloud-download"></i> Impor Cafe dari Internet (OSM)';
+        }
+    });
+</script>

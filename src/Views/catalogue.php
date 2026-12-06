@@ -48,6 +48,14 @@ function renderCoffeeRating($rating, $max = 5)
                     <input type="text" id="searchInput" class="form-control" placeholder="Type cafe name..." style="font-family: 'Segoe UI';" value="<?= isset($_GET['searchKey']) ? $_GET['searchKey'] : '' ?>">
                 </div>
 
+                <h3 style="font-family: 'Homenaje'; color: var(--ca-primary);"><i class="bi bi-geo-alt"></i> Location-Based Service</h3>
+                <div class="mb-4 d-grid gap-2">
+                    <button type="button" id="btnSortNearest" class="btn btn-sm btn-primary text-start">
+                        <i class="bi bi-crosshair"></i> Urutkan Terdekat (LBS)
+                    </button>
+                    <small id="lbsCatalogStatus" class="text-muted" style="font-size: 0.78rem;">Klik untuk hitung jarak dari lokasi Anda</small>
+                </div>
+
                 <h3 style="font-family: 'Homenaje'; color: var(--ca-primary);"><i class="bi bi-tags"></i> Filter by Category</h3>
                 <div class="d-flex flex-column gap-2" id="filterContainer">
                     <button class="btn filter-btn active text-start" data-filter="all" style="background-color: var(--ca-primary); color: white;border: 1px solid var(--ca-primary);">
@@ -96,7 +104,7 @@ function renderCoffeeRating($rating, $max = 5)
                         $max = number_format($cafe['price_max'], 0, ',', '.');
                     ?>
 
-                        <div class="cafe-card cafe-item mb-4" data-name="<?= strtolower($nama) ?>" data-category="<?= $catString ?>">
+                        <div class="cafe-card cafe-item mb-4" style="cursor: pointer;" data-id="<?= $id ?>" data-name="<?= strtolower($nama) ?>" data-category="<?= $catString ?>" data-lat="<?= (float)$cafe['latitude'] ?>" data-lng="<?= (float)$cafe['longitude'] ?>">
                             <div id="carouselCafe<?= $id ?>" class="carousel slide" data-bs-ride="carousel">
                                 <div class="carousel-indicators">
                                     <?php foreach ($photos as $idx => $p): ?>
@@ -137,6 +145,7 @@ function renderCoffeeRating($rating, $max = 5)
 
                                 <div class="cafe-location">
                                     <i class="bi bi-geo-alt-fill"></i> <?= $cafe['latitude'] ?>, <?= $cafe['longitude'] ?>
+                                    <span class="badge bg-info text-dark ms-2 lbs-distance-badge d-none"></span>
                                 </div>
                                 <div class="cafe-desc-container">
                                     <p class="cafe-desc"><?= nl2br($deskripsi) ?></p>
@@ -163,8 +172,10 @@ function renderCoffeeRating($rating, $max = 5)
                                     </div>
                                 <?php endif; ?>
 
-                                <div class="action-buttons">
-                                    <!-- Kalau Misal ada Button nanti disini  -->
+                                <div class="action-buttons mt-2">
+                                    <a href="/dashboard?cafe_id=<?= $id ?>" class="btn btn-sm" style="background-color: #305669; color: #fff; font-weight: 600;">
+                                        <i class="bi bi-geo-alt"></i> Lihat di Peta & Detail
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -231,6 +242,69 @@ function renderCoffeeRating($rating, $max = 5)
             filterCafes();
         }
         searchInput.addEventListener("input", filterCafes);
+
+        // LBS Proximity Sorting (Haversine)
+        function haversineKm(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function sortCatalogByLocation(userLat, userLng, label) {
+            const wrapper = document.querySelector(".cafe-table-wrapper");
+            const items = Array.from(document.querySelectorAll(".cafe-item"));
+            items.forEach(item => {
+                const lat = parseFloat(item.dataset.lat);
+                const lng = parseFloat(item.dataset.lng);
+                const badge = item.querySelector(".lbs-distance-badge");
+                if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
+                    const dist = haversineKm(userLat, userLng, lat, lng);
+                    item.dataset.distance = dist;
+                    if (badge) {
+                        badge.textContent = `${dist.toFixed(2)} km dari Anda`;
+                        badge.classList.remove("d-none");
+                    }
+                } else {
+                    item.dataset.distance = 999999;
+                }
+            });
+
+            items.sort((a, b) => parseFloat(a.dataset.distance) - parseFloat(b.dataset.distance));
+            const noRes = document.getElementById("noResults");
+            items.forEach(item => wrapper.insertBefore(item, noRes));
+            document.getElementById("lbsCatalogStatus").innerText = label;
+        }
+
+        document.getElementById("btnSortNearest").addEventListener("click", function() {
+            const statusEl = document.getElementById("lbsCatalogStatus");
+            statusEl.innerText = "Mendeteksi GPS...";
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => sortCatalogByLocation(pos.coords.latitude, pos.coords.longitude, "Diurutkan dari GPS Anda"),
+                    () => sortCatalogByLocation(-7.783231, 110.366857, "GPS ditolak — menggunakan pusat Yogyakarta"),
+                    { enableHighAccuracy: true, timeout: 7000 }
+                );
+            } else {
+                sortCatalogByLocation(-7.783231, 110.366857, "Browser tanpa GPS — pusat Yogyakarta");
+            }
+        });
+
+        // Klik kartu katalog -> langsung ke The Map & buka detail coffee shop
+        document.querySelectorAll(".cafe-item").forEach(card => {
+            card.addEventListener("click", function(e) {
+                if (e.target.closest(".carousel-control-prev, .carousel-control-next, .carousel-indicators, a, button")) {
+                    return;
+                }
+                const cafeId = this.dataset.id;
+                if (cafeId) {
+                    window.location.href = `/dashboard?cafe_id=${encodeURIComponent(cafeId)}`;
+                }
+            });
+        });
 
     });
 </script>

@@ -2,11 +2,60 @@
 $pageTitle = "Laman User";
 ?>
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=coffee,dashboard,edit,map_search,pets,storefront,supervised_user_circle" />
-<!-- Buat MAPBOX -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=analytics,coffee,dashboard,edit,explore,map_search,my_location,pets,route,storefront,supervised_user_circle" />
+<!-- Buat MAPBOX & TURF.JS (Geospatial Intelligence) -->
 <script src='https://api.mapbox.com/mapbox-gl-js/v3.17.0-beta.1/mapbox-gl.js'></script>
 <link href='https://api.mapbox.com/mapbox-gl-js/v3.17.0-beta.1/mapbox-gl.css' rel='stylesheet' />
-<header class="dashboard-header">
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
+<style>
+    .dashboard-header {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1040;
+        pointer-events: none;
+        transition: transform 0.28s ease, opacity 0.28s ease;
+    }
+    .dashboard-header .container-header,
+    .dashboard-header .navbar-tabs a {
+        pointer-events: auto;
+    }
+    body.header-hidden .dashboard-header {
+        transform: translateY(-100%);
+        pointer-events: none;
+    }
+    #smartHeaderTrigger {
+        position: fixed;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1035;
+        background: rgba(48, 86, 105, 0.9);
+        color: #fff;
+        border: none;
+        border-radius: 999px;
+        padding: 4px 14px;
+        font-size: 0.78rem;
+        font-family: 'Segoe UI', sans-serif;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+    body.header-hidden #smartHeaderTrigger {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    body:not(.themap-body) {
+        padding-top: 135px;
+    }
+</style>
+<button type="button" id="smartHeaderTrigger" title="Tampilkan Menu">
+    <i class="bi bi-chevron-down"></i> Menu CoFi
+</button>
+<header class="dashboard-header" id="smartDashboardHeader">
     <div class="container-header">
         <div class="page-title-wrapper">
             <a href="/dashboard" style="color: white; text-decoration:none;">
@@ -52,12 +101,49 @@ $pageTitle = "Laman User";
                 </span>Catalouge
             </div>
         </a>
-        <a href="#">
-            <div class="navbar-tab" id="navbar-update-cafe">
+        <a href="/geospatial">
+            <div class="navbar-tab" id="navbar-geospatial" style="white-space: nowrap;">
                 <span class="material-symbols-outlined">
-                    edit
-                </span> Coming Soon
+                    analytics
+                </span>Geo-Intel
             </div>
         </a>
     </nav>
 </header>
+<script>
+    (function() {
+        const headerEl = document.getElementById('smartDashboardHeader');
+        const triggerBtn = document.getElementById('smartHeaderTrigger');
+        let lastScrollY = window.scrollY;
+        let hideTimer = null;
+
+        window.setHeaderHidden = function(hidden) {
+            document.body.classList.toggle('header-hidden', !!hidden);
+        };
+
+        // On scrollable pages: hide on scroll down, show on scroll up
+        window.addEventListener('scroll', () => {
+            const currentY = window.scrollY;
+            if (currentY > 90 && currentY > lastScrollY) {
+                window.setHeaderHidden(true);
+            } else if (currentY < lastScrollY) {
+                window.setHeaderHidden(false);
+            }
+            lastScrollY = currentY;
+        }, { passive: true });
+
+        // Reveal when mouse moves near top edge
+        document.addEventListener('mousemove', (e) => {
+            if (e.clientY <= 24) {
+                window.setHeaderHidden(false);
+                clearTimeout(hideTimer);
+            } else if (document.body.classList.contains('themap-body') && e.clientY > 155) {
+                clearTimeout(hideTimer);
+                hideTimer = setTimeout(() => window.setHeaderHidden(true), 1200);
+            }
+        });
+
+        triggerBtn?.addEventListener('click', () => window.setHeaderHidden(false));
+        headerEl?.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+    })();
+</script>

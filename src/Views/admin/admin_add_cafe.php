@@ -43,6 +43,11 @@ $_SESSION['add_cafe_token'] = $loginSalt . bin2hex(random_bytes(20));
                         </div>
 
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label regis small">Pilih Koordinat di Peta (Klik Peta untuk Auto-Fill Lat/Long)</label>
+                        <div id="adminPickerMap" style="width: 100%; height: 190px; border-radius: 10px; border: 1px solid #ced4da;"></div>
+                        <small id="pickerAddressPreview" class="text-muted d-block mt-1" style="font-size: 0.78rem;">Klik titik lokasi cafe pada peta di atas.</small>
+                    </div>
                     <div class=" cafe-rating mb-3" id="ratingContainerAdd">
                         <label for="ratingCafeAdd" class="form-label regis">Rating</label>
                         <input type="number" step="0.1" class="form-control" id="ratingCafeAdd" name="ratingCafeAdd" placeholder="0" required ">
@@ -224,4 +229,40 @@ $_SESSION['add_cafe_token'] = $loginSalt . bin2hex(random_bytes(20));
     });
 
     updateSelectedCategories();
+
+    // Interactive Map Coordinate Picker (Geospatial Admin Tool)
+    if (typeof mapboxgl !== 'undefined' && document.getElementById('adminPickerMap')) {
+        mapboxgl.accessToken = '<?= $_ENV['MAPBOX_API'] ?? '' ?>';
+        const pickerMap = new mapboxgl.Map({
+            container: 'adminPickerMap',
+            style: 'mapbox://styles/mapbox/streets-v12',
+            center: [110.366857, -7.783231],
+            zoom: 13
+        });
+        let pickerMarker = null;
+
+        pickerMap.on('click', (e) => {
+            const lng = e.lngLat.lng.toFixed(6);
+            const lat = e.lngLat.lat.toFixed(6);
+            document.getElementById('cafeLongitude').value = lng;
+            document.getElementById('cafeLatitude').value = lat;
+
+            if (pickerMarker) pickerMarker.remove();
+            pickerMarker = new mapboxgl.Marker({ color: '#305669' })
+                .setLngLat([e.lngLat.lng, e.lngLat.lat])
+                .addTo(pickerMap);
+
+            const preview = document.getElementById('pickerAddressPreview');
+            preview.innerText = `Koordinat terpilih: ${lat}, ${lng} (mengambil alamat...)`;
+            fetch(`https://api.mapbox.com/search/geocode/v6/reverse?longitude=${lng}&latitude=${lat}&access_token=${mapboxgl.accessToken}&limit=1`)
+                .then(r => r.json())
+                .then(d => {
+                    if (d.features?.length > 0) {
+                        const addr = d.features[0].properties.full_address || d.features[0].properties.place_formatted;
+                        preview.innerText = `Lokasi: ${addr}`;
+                    }
+                })
+                .catch(() => {});
+        });
+    }
 </script>

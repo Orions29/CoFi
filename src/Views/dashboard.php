@@ -24,32 +24,260 @@
         </div>
     </div>
 </div>
+
+<style>
+    html, body {
+        overflow: hidden !important;
+        height: 100vh !important;
+        margin: 0;
+    }
+    .main-container.themap {
+        position: fixed !important;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden !important;
+    }
+    #map {
+        width: 100%;
+        height: 100vh;
+    }
+    .lbs-panel {
+        position: absolute;
+        top: 96px;
+        left: 16px;
+        z-index: 10;
+        width: 315px;
+        max-width: calc(100vw - 32px);
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        border-radius: 14px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+        border: 1px solid rgba(48, 86, 105, 0.18);
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        transition: top 0.28s ease;
+    }
+    body.header-hidden .lbs-panel {
+        top: 16px;
+    }
+    .mapboxgl-ctrl-top-right {
+        transition: margin-top 0.28s ease;
+    }
+    body.header-hidden .mapboxgl-ctrl-top-right {
+        margin-top: 16px !important;
+    }
+    .lbs-panel-header {
+        background: #305669;
+        color: #fff;
+        padding: 10px 14px;
+        border-radius: 13px 13px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        user-select: none;
+    }
+    .lbs-panel.collapsed .lbs-panel-header {
+        border-radius: 13px;
+    }
+    #cafeSidebar {
+        z-index: 1060 !important;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .lbs-cafe-item {
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        background: #fff;
+    }
+    .lbs-cafe-item:hover {
+        border-color: #305669;
+        background: #f4f8fa;
+    }
+    .route-banner {
+        position: absolute;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        background: rgba(48, 86, 105, 0.96);
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 999px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        display: none;
+        align-items: center;
+        gap: 14px;
+        font-size: 0.9rem;
+    }
+    .user-pulse-marker {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #0d6efd;
+        border: 3px solid #fff;
+        box-shadow: 0 0 0 6px rgba(13, 110, 253, 0.28);
+    }
+</style>
+
 <div class="main-container themap">
     <!-- Container Buat Map Sangat Penting -->
     <div id="map"></div>
-    <div class="offcanvas offcanvas-end" tabindex="-1" id="cafeSidebar" aria-labelledby="cafeSidebarLabel" style="width: 400px;">
-        <div class="offcanvas-header">
-            <h4 class="offcanvas-title" id="sidebarName">Loading...</h4>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+
+    <!-- Floating LBS & Geospatial Intelligence Panel -->
+    <div class="lbs-panel" id="lbsControlPanel">
+        <div class="lbs-panel-header">
+            <div class="d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined" style="font-size: 1.3rem;">my_location</span>
+                <strong style="font-size: 0.95rem;">LBS & Geo-Finder</strong>
+            </div>
+            <button class="btn btn-sm btn-outline-light py-0 px-2" id="toggleLbsPanel" type="button" title="Minimize/Expand">
+                <i class="bi bi-chevron-up" id="toggleLbsIcon"></i>
+            </button>
+        </div>
+
+        <div class="p-3" id="lbsPanelBody">
+            <!-- User Location Controls -->
+            <div class="mb-2">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <small class="text-muted fw-semibold">Lokasi Referensi Anda</small>
+                    <span class="badge bg-secondary" id="userCoordsBadge" style="font-size: 0.7rem;">Default (Jogja)</span>
+                </div>
+                <div class="d-flex gap-2 mb-1">
+                    <button type="button" id="btnUseGps" class="btn btn-sm flex-fill" style="background-color: #0d6efd; color: #fff; border: none; font-weight: 600;">
+                        <i class="bi bi-crosshair"></i> GPS Saya
+                    </button>
+                    <button type="button" id="btnPickOnMap" class="btn btn-sm flex-fill" style="background-color: #fff; color: #305669; border: 1px solid #305669; font-weight: 600;">
+                        <i class="bi bi-pin-map"></i> Pin di Peta
+                    </button>
+                </div>
+                <div class="form-check form-switch mt-1">
+                    <input class="form-check-input" type="checkbox" id="toggleAutoGps" checked>
+                    <label class="form-check-label text-muted" for="toggleAutoGps" style="font-size: 0.75rem;">Auto-update GPS terkini</label>
+                </div>
+                <small id="pickMapHint" class="text-primary d-none mt-1" style="font-size: 0.75rem;">
+                    Klik titik mana saja di peta untuk set lokasi Anda...
+                </small>
+            </div>
+
+            <!-- Radius Buffer Filter -->
+            <div class="mb-2">
+                <label class="form-label small fw-semibold mb-1" for="radiusSelect">
+                    Radius Pencarian (Buffer): <span id="radiusLabel" class="text-primary">Semua</span>
+                </label>
+                <select id="radiusSelect" class="form-select form-select-sm">
+                    <option value="0" selected>Semua Jarak</option>
+                    <option value="1">Dalam 1 km</option>
+                    <option value="2">Dalam 2 km</option>
+                    <option value="5">Dalam 5 km</option>
+                    <option value="10">Dalam 10 km</option>
+                </select>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="mb-2">
+                <label class="form-label small fw-semibold mb-1" for="mapCategorySelect">Filter Kategori</label>
+                <select id="mapCategorySelect" class="form-select form-select-sm">
+                    <option value="all">Semua Kategori</option>
+                    <option value="productivity">Productivity</option>
+                    <option value="social space">Social Space</option>
+                    <option value="roastery">Roastery</option>
+                    <option value="live music">Live Music</option>
+                    <option value="outdoor seating">Outdoor Seating</option>
+                    <option value="pet friendly">Pet Friendly</option>
+                </select>
+            </div>
+
+            <!-- Geospatial Layer Toggles -->
+            <div class="mb-3 p-2 rounded bg-light border">
+                <small class="fw-semibold d-block mb-1 text-dark">Layer Geospatial Intelligence</small>
+                <div class="form-check form-switch mb-1">
+                    <input class="form-check-input" type="checkbox" id="toggleHeatmap">
+                    <label class="form-check-label small" for="toggleHeatmap">Heatmap Kepadatan Cafe</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="toggleRadiusLayer" checked>
+                    <label class="form-check-label small" for="toggleRadiusLayer">Visualisasi Buffer Radius</label>
+                </div>
+            </div>
+
+            <!-- Nearest Cafes List -->
+            <div id="lbsNearestSection">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <small class="fw-bold text-dark">Cafe Terdekat (<span id="lbsResultCount">0</span>)</small>
+                    <a href="/geospatial" class="small text-decoration-none">Analitik GI &rarr;</a>
+                </div>
+                <div id="nearestCafesList" class="d-flex flex-column gap-2">
+                    <small class="text-muted">Memuat data spasial...</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Route Banner -->
+    <div id="routeInfoBanner" class="route-banner">
+        <span class="material-symbols-outlined">route</span>
+        <span id="routeSummaryText">Rute aktif</span>
+        <button type="button" id="btnClearRoute" class="btn btn-sm btn-light py-0 px-2 rounded-pill">Tutup Rute</button>
+    </div>
+
+    <!-- Offcanvas Sidebar Detail Cafe + LBS Navigation + Check-in -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="cafeSidebar" aria-labelledby="cafeSidebarLabel" style="width: 410px;">
+        <div class="offcanvas-header border-bottom" style="background-color: #305669; color: #fff;">
+            <h5 class="offcanvas-title fw-bold mb-0" id="sidebarName">Loading...</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body p-0">
-            <img id="sidebarImage" src="" alt="Cafe Image" style="width: 100%; height: 250px; object-fit: cover;">
+            <img id="sidebarImage" src="/assets/img/Cofi.png" onerror="this.src='/assets/img/Cofi.png'" alt="Cafe Image" style="width: 100%; height: 210px; object-fit: cover; background: #e9ecef;">
 
             <div class="p-3">
-                <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
                     <div class="badge bg-warning text-dark fs-6 d-flex align-items-center">
                         <span class="material-symbols-outlined" style="margin-right: 3px;">coffee</span>
                         <span id="sidebarRating">0.0</span>
                     </div>
                     <span class="text-muted small" id="sidebarCoords">-</span>
                 </div>
+
+                <!-- LBS Proximity Metrics Card -->
+                <div id="sidebarLbsBox" class="p-2 mb-3 rounded border bg-light small">
+                    <div class="d-flex justify-content-between">
+                        <span><strong>Jarak:</strong> <span id="sidebarDistance">-</span></span>
+                        <span><strong>Arah:</strong> <span id="sidebarDirection">-</span></span>
+                    </div>
+                    <div class="d-flex justify-content-between mt-1 text-muted">
+                        <span><i class="bi bi-car-front"></i> <span id="sidebarEtaDrive">-</span> mnt</span>
+                        <span><i class="bi bi-person-walking"></i> <span id="sidebarEtaWalk">-</span> mnt</span>
+                    </div>
+                </div>
+
                 <div id="sidebarCategories" class="cafe-category mb-3 d-flex flex-wrap gap-1"></div>
                 <h6 class="fw-bold">Tentang Cafe</h6>
                 <p class="text-muted" id="sidebarDesc">...</p>
+
                 <hr>
+                <!-- In-App LBS Routing & Check-in -->
+                <div class="d-grid gap-2 mb-2">
+                    <div class="d-flex gap-2">
+                        <button type="button" id="btnRouteDrive" class="btn btn-sm flex-fill" style="background-color: #0d6efd; color: #fff; border: none; font-weight: 600;">
+                            <i class="bi bi-sign-turn-right"></i> Rute Berkendara
+                        </button>
+                        <button type="button" id="btnRouteWalk" class="btn btn-sm flex-fill" style="background-color: #ffffff; color: #0d6efd; border: 1px solid #0d6efd; font-weight: 600;">
+                            <i class="bi bi-person-walking"></i> Jalan Kaki
+                        </button>
+                    </div>
+                    <button type="button" id="btnLbsCheckin" class="btn btn-sm" style="background-color: #198754; color: #fff; border: none; font-weight: 600;">
+                        <i class="bi bi-geo-check"></i> LBS Check-In (Geofence 500m)
+                    </button>
+                    <div id="checkinFeedback" class="small d-none alert py-2 mb-0"></div>
+                </div>
+
                 <div class="d-grid gap-2">
-                    <a id="btnFullDetail" href="#" class="btn">Lihat Halaman Full</a>
-                    <a id="btnMaps" href="#" target="_blank" class="btn">
+                    <a id="btnFullDetail" href="#" class="btn btn-sm" style="background-color: #305669; color: #fff; border: none; font-weight: 600;">Lihat Halaman Full</a>
+                    <a id="btnMaps" href="#" target="_blank" class="btn btn-sm" style="background-color: #f8f9fa; color: #212529; border: 1px solid #ced4da; font-weight: 600;">
                         <i class="bi bi-map"></i> Buka di Google Maps
                     </a>
                 </div>
@@ -58,19 +286,38 @@
     </div>
 
     <script>
-        // TOKEN MAPBOX
-        mapboxgl.accessToken = '<?= $_ENV['MAPBOX_API'] ?>';
-        // INIT Map dari Mapbox
+        document.body.classList.add('themap-body');
+        mapboxgl.accessToken = '<?= $_ENV['MAPBOX_API'] ?? '' ?>';
+
+        const DEFAULT_CENTER = [110.366857, -7.783231]; // Yogyakarta
+        let userLocation = { lng: DEFAULT_CENTER[0], lat: DEFAULT_CENTER[1], isGps: false };
+        let pickLocationMode = false;
+        let activeMarkers = [];
+        let userMarker = null;
+        let currentSidebarCafeId = null;
+        let pendingCafeId = new URLSearchParams(window.location.search).get('cafe_id');
+        let gpsWatchId = null;
+        let lastGpsUpdateCoords = null;
+
         const map = new mapboxgl.Map({
             container: 'map',
-            style: 'mapbox://styles/orions175/cmhlpivkl002e01pg3mns63q9',
-            center: [110.366857, -7.783231], // Koordinat [Lng, Lat] / [Longitude, Latitude]
-            zoom: 15.55,
-            bearing: -110.30,
-            pitch: 45,
+            style: 'mapbox://styles/mapbox/streets-v12',
+            center: DEFAULT_CENTER,
+            zoom: 13.8,
+            bearing: 0,
+            pitch: 0,
+            pitchWithRotate: false,
+            dragRotate: false,
             antialias: true
         });
-        map.addControl(new mapboxgl.NavigationControl());
+        map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
+
+        const geolocateControl = new mapboxgl.GeolocateControl({
+            positionOptions: { enableHighAccuracy: true },
+            trackUserLocation: true,
+            showUserHeading: true
+        });
+        map.addControl(geolocateControl, 'top-right');
 
         // Loading Simulation
         let loadProgress = 0;
@@ -78,71 +325,286 @@
         const barFill = document.getElementById('loading-bar-fill');
         const preloader = document.getElementById('preloader');
 
-        // Memulai Loading Gadungan
         const loadingInterval = setInterval(() => {
-            // nambah angka acak tp stuck di 85 ketika belum load
             if (loadProgress < 85) {
-                loadProgress += Math.floor(Math.random() * 5) + 1; // Nambah 1-5% acak
-                updateLoaderUI();
+                loadProgress += Math.floor(Math.random() * 6) + 2;
+                if (percentText) percentText.innerText = `${loadProgress}%`;
+                if (barFill) barFill.style.width = `${loadProgress}%`;
             }
-            // Updatenya tiap 200ms
-        }, 200);
+        }, 180);
 
-        // Fungsi update tampilan HTML 
-        function updateLoaderUI() {
-            if (percentText) percentText.innerText = `${loadProgress}%`;
-            if (barFill) barFill.style.width = `${loadProgress}%`;
-        }
-
-        // Ketika Map sudah selesai di load
-        map.on('load', () => {
-            // Stop simulasi
+        function hidePreloader() {
             clearInterval(loadingInterval);
-
-            // Paksa langsung ke 100%
             loadProgress = 100;
-            updateLoaderUI();
-
-            // Kasih waktu user liat angka 100% bentar
+            if (percentText) percentText.innerText = '100%';
+            if (barFill) barFill.style.width = '100%';
             setTimeout(() => {
                 if (preloader) {
-                    preloader.classList.add('loaded'); // Animasi slide up
-                    // Hapus elemen setelah animasi selesai
-                    setTimeout(() => {
-                        preloader.remove();
-                    }, 1000);
+                    preloader.classList.add('loaded');
+                    setTimeout(() => preloader.remove(), 800);
                 }
-            }, 500);
-            // Animasi Awal Ketika nanti dia sudah ke load
-            map.flyTo({
-                center: [110.366857, -7.783231],
-                zoom: 16.84,
-                bearing: -140.30,
-                pitch: 70.59,
-                duration: 3000
-            });
-        });
+            }, 350);
+        }
 
-        // Global Store Data
+        // Fallback in case Mapbox style fails to load (e.g., invalid token)
+        setTimeout(() => {
+            if (document.getElementById('preloader')) hidePreloader();
+            if (Object.keys(window.cafesData).length === 0) {
+                loadCafesLBS();
+            }
+        }, 3000);
+
         window.cafesData = {};
-        // SIDEBAR (Global)
+
+        function updateUserMarker() {
+            if (userMarker) userMarker.remove();
+            const el = document.createElement('div');
+            el.className = 'user-pulse-marker';
+            userMarker = new mapboxgl.Marker({ element: el })
+                .setLngLat([userLocation.lng, userLocation.lat])
+                .setPopup(new mapboxgl.Popup({ offset: 15 }).setHTML('<strong>Lokasi Anda</strong>'))
+                .addTo(map);
+
+            const badge = document.getElementById('userCoordsBadge');
+            badge.innerText = userLocation.isGps
+                ? `GPS: ${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}`
+                : `Pin: ${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}`;
+            badge.className = userLocation.isGps ? 'badge bg-success' : 'badge bg-info text-dark';
+        }
+
+        function drawRadiusBuffer(radiusKm) {
+            const showLayer = document.getElementById('toggleRadiusLayer').checked;
+            if (!map.getSource('lbs-radius-source')) return;
+
+            if (!showLayer || !radiusKm || radiusKm <= 0) {
+                map.getSource('lbs-radius-source').setData({ type: 'FeatureCollection', features: [] });
+                return;
+            }
+
+            const circle = turf.circle([userLocation.lng, userLocation.lat], radiusKm, {
+                steps: 64,
+                units: 'kilometers'
+            });
+            map.getSource('lbs-radius-source').setData(circle);
+        }
+
+        function updateHeatmapSource(cafes) {
+            if (!map.getSource('cafes-heatmap-source')) return;
+            const features = cafes
+                .filter(c => c.lat && c.lng)
+                .map(c => ({
+                    type: 'Feature',
+                    geometry: { type: 'Point', coordinates: [c.lng, c.lat] },
+                    properties: { rating: c.rating || 3 }
+                }));
+            map.getSource('cafes-heatmap-source').setData({
+                type: 'FeatureCollection',
+                features
+            });
+        }
+
+        function renderNearestList(cafes) {
+            const listEl = document.getElementById('nearestCafesList');
+            document.getElementById('lbsResultCount').innerText = cafes.length;
+            if (!cafes.length) {
+                listEl.innerHTML = '<div class="text-muted small p-2 text-center">Tidak ada cafe dalam radius ini.</div>';
+                return;
+            }
+
+            listEl.innerHTML = cafes.slice(0, 4).map(c => `
+                <div class="lbs-cafe-item" onclick="window.focusCafe('${c.id}')">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <strong class="small text-dark">${c.name}</strong>
+                        <span class="badge bg-primary" style="font-size:0.7rem;">${c.distance_km ?? '-'} km</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted mt-1" style="font-size: 0.75rem;">
+                        <span><i class="bi bi-compass"></i> ${c.direction ?? '-'}</span>
+                        <span><i class="bi bi-car-front"></i> ~${c.eta_driving_min ?? '-'} mnt</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.focusCafe = function(id) {
+            const cafe = window.cafesData[id];
+            if (!cafe) return;
+            map.flyTo({
+                center: [cafe.lng, cafe.lat],
+                zoom: 16.5,
+                pitch: 0,
+                duration: 1000
+            });
+            window.showSidebar(id);
+        };
+
+        function loadCafesLBS() {
+            const radiusKm = parseFloat(document.getElementById('radiusSelect').value) || 0;
+            const category = document.getElementById('mapCategorySelect').value;
+            document.getElementById('radiusLabel').innerText = radiusKm > 0 ? `${radiusKm} km` : 'Semua';
+
+            drawRadiusBuffer(radiusKm);
+
+            const params = new URLSearchParams({
+                lat: userLocation.lat,
+                lng: userLocation.lng,
+                category: category
+            });
+            if (radiusKm > 0) params.set('radius', radiusKm);
+
+            fetch(`/get_cafes.php?${params.toString()}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) throw new Error(data.error);
+
+                    activeMarkers.forEach(m => m.remove());
+                    activeMarkers = [];
+                    window.cafesData = {};
+
+                    data.forEach(cafe => {
+                        if (!cafe.lat || !cafe.lng) return;
+                        window.cafesData[cafe.id] = cafe;
+
+                        const popupHTML = `<?php
+                            $content = file_get_contents(__DIR__ . "/../includes/map_popup.php");
+                            echo str_replace(["\r", "\n"], '', $content);
+                        ?>`;
+
+                        const marker = new mapboxgl.Marker({ color: '#305669' })
+                            .setLngLat([cafe.lng, cafe.lat])
+                            .setPopup(new mapboxgl.Popup({ offset: 25 }).setHTML(popupHTML))
+                            .addTo(map);
+                        activeMarkers.push(marker);
+                    });
+
+                    updateHeatmapSource(data);
+                    renderNearestList(data);
+
+                    if (pendingCafeId && window.cafesData[pendingCafeId]) {
+                        const targetId = pendingCafeId;
+                        pendingCafeId = null;
+                        window.focusCafe(targetId);
+                    }
+                })
+                .catch(err => console.error('LBS Fetch Error:', err));
+        }
+
+        function setLbsCompact(compact) {
+            const nearestSec = document.getElementById('lbsNearestSection');
+            const body = document.getElementById('lbsPanelBody');
+            const panel = document.getElementById('lbsControlPanel');
+            const icon = document.getElementById('toggleLbsIcon');
+            body.classList.remove('d-none');
+            panel.classList.remove('collapsed');
+            nearestSec.classList.toggle('d-none', !!compact);
+            icon.className = compact ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+        }
+
+        function setLbsExpanded(expanded) {
+            const panel = document.getElementById('lbsControlPanel');
+            const body = document.getElementById('lbsPanelBody');
+            const icon = document.getElementById('toggleLbsIcon');
+            body.classList.toggle('d-none', !expanded);
+            panel.classList.toggle('collapsed', !expanded);
+            icon.className = expanded ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
+        }
+
+        function enterRouteFocusMode() {
+            const offcanvasEl = document.getElementById('cafeSidebar');
+            const instance = bootstrap.Offcanvas.getInstance(offcanvasEl);
+            if (instance) instance.hide();
+            activeMarkers.forEach(m => {
+                const p = m.getPopup();
+                if (p && p.isOpen()) p.remove();
+            });
+            if (userMarker && userMarker.getPopup()?.isOpen()) {
+                userMarker.getPopup().remove();
+            }
+            setLbsExpanded(false);
+            if (typeof window.setHeaderHidden === 'function') {
+                window.setHeaderHidden(true);
+            }
+        }
+
+        // In-App Route Drawing (Mapbox Directions API + Haversine fallback)
+        async function drawRouteToCafe(cafeId, profile = 'driving') {
+            const cafe = window.cafesData[cafeId];
+            if (!cafe || !map.getSource('lbs-route-source')) return;
+
+            // Tutup semua UI yang menumpuk agar fokus ke peta
+            enterRouteFocusMode();
+
+            const banner = document.getElementById('routeInfoBanner');
+            const summaryText = document.getElementById('routeSummaryText');
+
+            // Log route_request asynchronously
+            fetch('/api/geospatial_analytics.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    activity_type: 'route_request',
+                    cafe_id: cafe.id,
+                    user_lat: userLocation.lat,
+                    user_lng: userLocation.lng
+                })
+            }).catch(() => {});
+
+            const url = `https://api.mapbox.com/directions/v5/mapbox/${profile}/${userLocation.lng},${userLocation.lat};${cafe.lng},${cafe.lat}?geometries=geojson&overview=full&access_token=${mapboxgl.accessToken}`;
+
+            try {
+                const res = await fetch(url);
+                const json = await res.json();
+                if (json.routes && json.routes.length > 0) {
+                    const route = json.routes[0];
+                    const distKm = (route.distance / 1000).toFixed(2);
+                    const durMin = Math.max(1, Math.round(route.duration / 60));
+
+                    map.getSource('lbs-route-source').setData({
+                        type: 'Feature',
+                        geometry: route.geometry
+                    });
+                    summaryText.innerText = `Rute (${profile === 'walking' ? 'Jalan Kaki' : 'Berkendara'}) ke ${cafe.name}: ${distKm} km • ~${durMin} mnt`;
+                    banner.style.display = 'flex';
+
+                    const bounds = new mapboxgl.LngLatBounds([userLocation.lng, userLocation.lat], [cafe.lng, cafe.lat]);
+                    map.fitBounds(bounds, { padding: 90, duration: 1000 });
+                    return;
+                }
+            } catch (e) {
+                console.warn('Directions API fallback to straight-line:', e);
+            }
+
+            // Fallback straight-line geodesic route
+            map.getSource('lbs-route-source').setData({
+                type: 'Feature',
+                geometry: {
+                    type: 'LineString',
+                    coordinates: [[userLocation.lng, userLocation.lat], [cafe.lng, cafe.lat]]
+                }
+            });
+            const eta = profile === 'walking' ? (cafe.eta_walking_min ?? '-') : (cafe.eta_driving_min ?? '-');
+            summaryText.innerText = `Rute Langsung ke ${cafe.name}: ${cafe.distance_km ?? '-'} km • ~${eta} mnt`;
+            banner.style.display = 'flex';
+        }
+
         window.showSidebar = function(id) {
             const cafe = window.cafesData[id];
             if (!cafe) return;
+            currentSidebarCafeId = id;
 
-            // Pengisi Data
             document.getElementById('sidebarName').innerText = cafe.name;
             const imgEl = document.getElementById('sidebarImage');
             if (imgEl) imgEl.src = cafe.image;
             document.getElementById('sidebarRating').innerText = cafe.rating;
             document.getElementById('sidebarCoords').innerText = `${cafe.lat.toFixed(6)}, ${cafe.lng.toFixed(6)}`;
-            document.getElementById('sidebarDesc').innerText = cafe.desc;
+            document.getElementById('sidebarDistance').innerText = cafe.distance_km !== undefined ? `${cafe.distance_km} km (${cafe.distance_m} m)` : '-';
+            document.getElementById('sidebarDirection').innerText = cafe.direction ?? '-';
+            document.getElementById('sidebarEtaDrive').innerText = cafe.eta_driving_min ?? '-';
+            document.getElementById('sidebarEtaWalk').innerText = cafe.eta_walking_min ?? '-';
+            document.getElementById('checkinFeedback').classList.add('d-none');
 
-            // Updater Link
-            document.getElementById('btnFullDetail').href = `user/catalouge?searchKey=${cafe.name}`;
-            document.getElementById('btnMaps').href = `https://www.google.com/maps/dir/?api=1&destination=${cafe.lat},${cafe.lng}`;
+            document.getElementById('btnFullDetail').href = `user/catalouge?searchKey=${encodeURIComponent(cafe.name)}`;
+            document.getElementById('btnMaps').href = `https://www.google.com/maps/dir/?api=1&origin=${userLocation.lat},${userLocation.lng}&destination=${cafe.lat},${cafe.lng}`;
 
-            // Category Generator
             const catContainer = document.getElementById('sidebarCategories');
             catContainer.innerHTML = '';
             if (cafe.categories && cafe.categories.length > 0) {
@@ -156,14 +618,10 @@
                 });
             }
 
-            // Ngambil Alamat dari Geocode
             const descEl = document.getElementById('sidebarDesc');
-            // Reset dulu ke deskripsi asli
-            descEl.innerHTML = `<div class="mb-2">Loading alamat...</div>${cafe.desc}`;
+            descEl.innerHTML = `<div class="mb-2 text-muted small">Mengambil alamat reverse-geocoding...</div>${cafe.desc}`;
 
-            // NOTE Ini Buat GeoCoding (Ngambil Alamat)
             const url = `https://api.mapbox.com/search/geocode/v6/reverse?longitude=${cafe.lng}&latitude=${cafe.lat}&access_token=${mapboxgl.accessToken}&limit=1`;
-
             fetch(url)
                 .then(res => res.json())
                 .then(data => {
@@ -172,11 +630,10 @@
                         const f = data.features[0];
                         alamat = f.properties.full_address || f.properties.place_formatted;
                     }
-                    // Update HTML Deskripsi sama Nambah Alamat
                     descEl.innerHTML = `
-                        <div style="margin-bottom: 15px; padding: 10px; background: #fff; border-radius: 8px; border: 1px solid #eee;">
-                            <strong style="color: #305669;">Lokasi :</strong><br>
-                            <span style="font-size: 0.9rem;">${alamat}</span>
+                        <div style="margin-bottom: 12px; padding: 10px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
+                            <strong style="color: #305669;"><i class="bi bi-geo-alt"></i> Alamat (Geocode):</strong><br>
+                            <span style="font-size: 0.88rem;">${alamat}</span>
                         </div>
                         ${cafe.desc}
                     `;
@@ -185,38 +642,225 @@
                     descEl.innerText = cafe.desc;
                 });
 
-            // Show Sidebar
             new bootstrap.Offcanvas('#cafeSidebar').show();
         };
 
-        // FETCH DATA MAP
-        fetch('/get_cafes.php')
-            .then(res => res.json())
-            .then(data => {
-                console.log("Cafes:", data.length);
+        map.on('load', () => {
+            hidePreloader();
 
-                data.forEach(cafe => {
-                    if (!cafe.lat || !cafe.lng) return;
+            // GeoJSON Source & Layers for Radius Buffer
+            map.addSource('lbs-radius-source', {
+                type: 'geojson',
+                data: { type: 'FeatureCollection', features: [] }
+            });
+            map.addLayer({
+                id: 'lbs-radius-fill',
+                type: 'fill',
+                source: 'lbs-radius-source',
+                paint: { 'fill-color': '#0d6efd', 'fill-opacity': 0.12 }
+            });
+            map.addLayer({
+                id: 'lbs-radius-outline',
+                type: 'line',
+                source: 'lbs-radius-source',
+                paint: { 'line-color': '#0d6efd', 'line-width': 2, 'line-dasharray': [2, 2] }
+            });
 
-                    // SIMPAN DATA
-                    window.cafesData[cafe.id] = cafe;
-                    // INJEK HTML DARI PHP
-                    const popupHTML = `<?php
-                                        // Ambil isi file popup
-                                        $content = file_get_contents(__DIR__ . "/../includes/map_popup.php");
-                                        // Bersihin enter/newline biar JS gak error
-                                        echo str_replace(["\r", "\n"], '', $content);
-                                        ?>`;
-                    new mapboxgl.Marker({
-                            color: '#305669'
-                        })
-                        .setLngLat([cafe.lng, cafe.lat])
-                        .setPopup(new mapboxgl.Popup({
-                            offset: 25
-                        }).setHTML(popupHTML))
-                        .addTo(map);
+            // GeoJSON Source & Layer for Route Polyline
+            map.addSource('lbs-route-source', {
+                type: 'geojson',
+                data: { type: 'FeatureCollection', features: [] }
+            });
+            map.addLayer({
+                id: 'lbs-route-line',
+                type: 'line',
+                source: 'lbs-route-source',
+                layout: { 'line-join': 'round', 'line-cap': 'round' },
+                paint: { 'line-color': '#ff6b35', 'line-width': 5, 'line-opacity': 0.9 }
+            });
+
+            // GeoJSON Source & Layer for Density Heatmap (Geospatial Intelligence)
+            map.addSource('cafes-heatmap-source', {
+                type: 'geojson',
+                data: { type: 'FeatureCollection', features: [] }
+            });
+            map.addLayer({
+                id: 'cafes-heatmap-layer',
+                type: 'heatmap',
+                source: 'cafes-heatmap-source',
+                layout: { visibility: 'none' },
+                paint: {
+                    'heatmap-weight': ['interpolate', ['linear'], ['get', 'rating'], 0, 0.2, 5, 1],
+                    'heatmap-intensity': 1.2,
+                    'heatmap-radius': 35,
+                    'heatmap-opacity': 0.75
+                }
+            });
+
+            updateUserMarker();
+            loadCafesLBS();
+            startAutoGpsWatch();
+            setTimeout(() => {
+                if (typeof window.setHeaderHidden === 'function') {
+                    window.setHeaderHidden(true);
+                }
+            }, 1500);
+        });
+
+        function startAutoGpsWatch() {
+            const autoToggle = document.getElementById('toggleAutoGps');
+            if (!navigator.geolocation || !autoToggle || !autoToggle.checked) return;
+            if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+
+            gpsWatchId = navigator.geolocation.watchPosition(
+                (pos) => {
+                    if (!autoToggle.checked) return;
+                    const newLat = pos.coords.latitude;
+                    const newLng = pos.coords.longitude;
+                    let movedEnough = !lastGpsUpdateCoords;
+                    if (lastGpsUpdateCoords && typeof turf !== 'undefined') {
+                        const distKm = turf.distance(
+                            [lastGpsUpdateCoords.lng, lastGpsUpdateCoords.lat],
+                            [newLng, newLat],
+                            { units: 'kilometers' }
+                        );
+                        movedEnough = distKm >= 0.05; // Update jika berpindah >= 50 meter
+                    }
+                    if (movedEnough) {
+                        lastGpsUpdateCoords = { lat: newLat, lng: newLng };
+                        userLocation = { lng: newLng, lat: newLat, isGps: true };
+                        updateUserMarker();
+                        loadCafesLBS();
+                    }
+                },
+                () => {},
+                { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 }
+            );
+        }
+
+        // UI Event Listeners: Minimize LBS Panel (sisakan Lokasi Referensi hingga Layer Geospatial)
+        document.getElementById('lbsControlPanel').querySelector('.lbs-panel-header').addEventListener('click', (e) => {
+            if (e.target.closest('#toggleLbsPanel')) return;
+            const isCompact = document.getElementById('lbsNearestSection').classList.contains('d-none');
+            setLbsCompact(!isCompact);
+        });
+
+        document.getElementById('toggleLbsPanel').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isCompact = document.getElementById('lbsNearestSection').classList.contains('d-none');
+            setLbsCompact(!isCompact);
+        });
+
+        document.getElementById('toggleAutoGps').addEventListener('change', (e) => {
+            if (e.target.checked) {
+                startAutoGpsWatch();
+            } else if (gpsWatchId !== null) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+                gpsWatchId = null;
+            }
+        });
+
+        document.getElementById('btnUseGps').addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                alert('Browser Anda tidak mendukung Geolocation API.');
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    userLocation = { lng: pos.coords.longitude, lat: pos.coords.latitude, isGps: true };
+                    updateUserMarker();
+                    map.flyTo({ center: [userLocation.lng, userLocation.lat], zoom: 15, duration: 1200 });
+                    loadCafesLBS();
+                },
+                (err) => {
+                    alert('Gagal mendapatkan GPS (' + err.message + '). Gunakan "Pin di Peta" untuk menentukan lokasi manual.');
+                },
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        });
+
+        document.getElementById('btnPickOnMap').addEventListener('click', () => {
+            pickLocationMode = !pickLocationMode;
+            document.getElementById('pickMapHint').classList.toggle('d-none', !pickLocationMode);
+            map.getCanvas().style.cursor = pickLocationMode ? 'crosshair' : '';
+        });
+
+        map.on('click', (e) => {
+            if (!pickLocationMode) return;
+            userLocation = { lng: e.lngLat.lng, lat: e.lngLat.lat, isGps: false };
+            pickLocationMode = false;
+            document.getElementById('pickMapHint').classList.add('d-none');
+            map.getCanvas().style.cursor = '';
+            updateUserMarker();
+            loadCafesLBS();
+        });
+
+        document.getElementById('radiusSelect').addEventListener('change', () => {
+            loadCafesLBS();
+            const r = parseFloat(document.getElementById('radiusSelect').value) || 0;
+            if (r > 0) {
+                fetch('/api/geospatial_analytics.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        activity_type: 'radius_search',
+                        user_lat: userLocation.lat,
+                        user_lng: userLocation.lng
+                    })
+                }).catch(() => {});
+            }
+        });
+
+        document.getElementById('mapCategorySelect').addEventListener('change', loadCafesLBS);
+
+        document.getElementById('toggleHeatmap').addEventListener('change', (e) => {
+            if (map.getLayer('cafes-heatmap-layer')) {
+                map.setLayoutProperty('cafes-heatmap-layer', 'visibility', e.target.checked ? 'visible' : 'none');
+            }
+        });
+
+        document.getElementById('toggleRadiusLayer').addEventListener('change', () => {
+            drawRadiusBuffer(parseFloat(document.getElementById('radiusSelect').value) || 0);
+        });
+
+        document.getElementById('btnRouteDrive').addEventListener('click', () => {
+            if (currentSidebarCafeId) drawRouteToCafe(currentSidebarCafeId, 'driving');
+        });
+        document.getElementById('btnRouteWalk').addEventListener('click', () => {
+            if (currentSidebarCafeId) drawRouteToCafe(currentSidebarCafeId, 'walking');
+        });
+
+        document.getElementById('btnClearRoute').addEventListener('click', () => {
+            if (map.getSource('lbs-route-source')) {
+                map.getSource('lbs-route-source').setData({ type: 'FeatureCollection', features: [] });
+            }
+            document.getElementById('routeInfoBanner').style.display = 'none';
+            setLbsExpanded(true);
+        });
+
+        document.getElementById('btnLbsCheckin').addEventListener('click', async () => {
+            if (!currentSidebarCafeId) return;
+            const fb = document.getElementById('checkinFeedback');
+            try {
+                const res = await fetch('/api/geospatial_analytics.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        activity_type: 'checkin',
+                        cafe_id: currentSidebarCafeId,
+                        user_lat: userLocation.lat,
+                        user_lng: userLocation.lng
+                    })
                 });
-            })
-            .catch(err => console.error(err));
+                const data = await res.json();
+                fb.classList.remove('d-none', 'alert-success', 'alert-warning');
+                fb.classList.add(data.within_geofence ? 'alert-success' : 'alert-warning');
+                fb.innerText = data.message || 'Check-in selesai.';
+            } catch (err) {
+                fb.classList.remove('d-none');
+                fb.classList.add('alert-warning');
+                fb.innerText = 'Gagal melakukan check-in LBS.';
+            }
+        });
     </script>
 </div>
