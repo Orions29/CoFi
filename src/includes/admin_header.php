@@ -1,4 +1,8 @@
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=coffee,dashboard,edit,history,pets,storefront,supervised_user_circle" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=analytics,coffee,dashboard,edit,history,pets,storefront,supervised_user_circle" />
+<!-- Mapbox & Turf.js untuk Admin Geospatial Intelligence & Map Picker -->
+<script src='https://api.mapbox.com/mapbox-gl-js/v3.17.0-beta.1/mapbox-gl.js'></script>
+<link href='https://api.mapbox.com/mapbox-gl-js/v3.17.0-beta.1/mapbox-gl.css' rel='stylesheet' />
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
 <!-- Khusus Admin -->
 <link rel="stylesheet" href="/assets/styles/admin/styles_admin.css">
 <header class="dashboard-header">
@@ -61,6 +65,13 @@
                 <span class="material-symbols-outlined">
                     edit
                 </span>Update Cafe
+            </div>
+        </a>
+        <a href="/geospatial">
+            <div class="navbar-tab" id="navbar-geospatial">
+                <span class="material-symbols-outlined">
+                    analytics
+                </span>Geo-Intelligence
             </div>
         </a>
     </nav>

@@ -667,7 +667,7 @@ body {
 .filter-container-wrapper .filter-container {
   position: sticky;
   height: auto;
-  top: 150px;
+  top: 110px;
   z-index: 10;
   background-color: #fff;
   border-radius: 15px;
