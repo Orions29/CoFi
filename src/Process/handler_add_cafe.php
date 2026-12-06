@@ -1,124 +1,199 @@
 <?php
+require_once __DIR__ . "/../Core/auth.php";
+cofi_require_admin();
+
 require_once __DIR__ . "/../Core/database.php";
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-// Ngecek Session
-if (!isset($_SESSION['is_logged_in']) || $_SESSION['user_role'] !== 'admin') {
-    header("Location: /login");
+if (!$sqlConn) {
+    $_SESSION['alert'][] = [
+        'type' => 'error',
+        'message' => 'Database sedang tidak tersedia. Coba lagi nanti.'
+    ];
+    header("Location: /cafe/add");
     exit();
 }
 
 // Flag & Path Default
-$redirectPath = '/cafe/add'; // Balik ke form kalo gagal
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add_cafe_attempt') {
-    // TOKEN CHECK
-    if (!hash_equals($_POST['add_cafe_token_attempt'], $_SESSION['add_cafe_token'])) { // Pastikan nama session token konsisten
-        $_SESSION['alert'][] = ['type' => 'Invalid_Token', 'message' => 'Token keamanan tidak valid.'];
+$redirectPath = '/cafe/add';
+$uploadedFiles = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_cafe_attempt') {
+    $postedToken = (string) ($_POST['add_cafe_token_attempt'] ?? '');
+    $sessionToken = (string) ($_SESSION['add_cafe_token'] ?? '');
+
+    // Token tidak boleh null; hash_equals hanya menerima string.
+    if ($sessionToken === '' || $postedToken === '' || !hash_equals($sessionToken, $postedToken)) {
+        $_SESSION['alert'][] = ['type' => 'Invalid_Token', 'message' => 'Token keamanan tidak valid. Silakan muat ulang halaman.'];
         header("Location: " . $redirectPath);
         exit();
     }
-    // Validasi Input Wajib (Nama, Lat, Long)
-    if (empty($_POST['namaCafeAdd']) || empty($_POST['latitudeAdd']) || empty($_POST['longitudeAdd'])) {
-        $_SESSION['alert'][] = ['type' => 'error', 'message' => 'Nama Cafe dan Koordinat wajib diisi.'];
+
+    $cafeName = trim((string) ($_POST['namaCafeAdd'] ?? ''));
+    $cafeEmail = trim((string) ($_POST['cafeEmailAdd'] ?? ''));
+    $latitude = (string) ($_POST['latitudeAdd'] ?? '');
+    $longitude = (string) ($_POST['longitudeAdd'] ?? '');
+    $description = (string) ($_POST['cafeDescriptionAdd'] ?? '');
+    $minPrice = (string) ($_POST['minPriceAdd'] ?? '0');
+    $maxPrice = (string) ($_POST['maxPriceAdd'] ?? '0');
+    $avgPrice = (string) ($_POST['avgPriceAdd'] ?? '0');
+    $rating = (string) ($_POST['ratingCafeAdd'] ?? '0');
+
+    // Validasi input wajib.
+    if ($cafeName === '' || $latitude === '' || $longitude === '' || !is_numeric($latitude) || !is_numeric($longitude)) {
+        $_SESSION['alert'][] = ['type' => 'error', 'message' => 'Nama cafe, latitude, dan longitude wajib diisi dengan benar.'];
         header("Location: " . $redirectPath);
         exit();
     }
-    // Inisialisasi Statement biar finally block aman
+
+    if ($cafeEmail !== '' && !filter_var($cafeEmail, FILTER_VALIDATE_EMAIL)) {
+        $_SESSION['alert'][] = ['type' => 'error', 'message' => 'Format email cafe tidak valid.'];
+        header("Location: " . $redirectPath);
+        exit();
+    }
+
+    $allowedCategories = [
+        'productivity',
+        'social space',
+        'roastery',
+        'live music',
+        'outdoor seating',
+        'pet friendly',
+    ];
+    $categories = [];
+
+    if (isset($_POST['category']) && is_array($_POST['category'])) {
+        foreach ($_POST['category'] as $categoryName) {
+            $categoryName = trim((string) $categoryName);
+            if (in_array($categoryName, $allowedCategories, true)) {
+                $categories[] = $categoryName;
+            }
+        }
+        $categories = array_values(array_unique($categories));
+    }
+
     $stmtCafe = null;
     $stmtCat = null;
     $stmtPhoto = null;
-    $sqlConn->begin_transaction();
+
     try {
-        // Insert Utama Cafe
-        // NOTE - Kolom disesuaikan dengan update Lat/Long
-        $sqlCafe = "INSERT INTO cafes (cafe_name, cafe_email, latitude, longitude, cafe_description, price_min, price_max, price_avg, rating) 
+        $sqlConn->begin_transaction();
+
+        $sqlCafe = "INSERT INTO cafes (cafe_name, cafe_email, latitude, longitude, cafe_description, price_min, price_max, price_avg, rating)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         $stmtCafe = $sqlConn->prepare($sqlCafe);
-        // NOTE - Tipe data: s=string, d=double/decimal
-        // NOTE - Urutan: Name(s), Email(s), Lat(d), Long(d), Desc(s), Min(d), Max(d), Avg(d), rating(d)
         $stmtCafe->bind_param(
-            "ssddsdddd", // Perhatikan jumlah hurufnya (s=string, d=double)
-            $_POST['namaCafeAdd'],
-            $_POST['cafeEmailAdd'],
-            $_POST['latitudeAdd'],
-            $_POST['longitudeAdd'],
-            $_POST['cafeDescriptionAdd'],
-            $_POST['minPriceAdd'],
-            $_POST['maxPriceAdd'],
-            $_POST['avgPriceAdd'],
-            $_POST['ratingCafeAdd']
+            "ssddsdddd",
+            $cafeName,
+            $cafeEmail,
+            $latitude,
+            $longitude,
+            $description,
+            $minPrice,
+            $maxPrice,
+            $avgPrice,
+            $rating
         );
-
-        // EXECUTION SECTION
         $stmtCafe->execute();
-        $newCafeId = $sqlConn->insert_id;
-        // Jangan di-close di sini biar rapi di finally
-        // Insert Looping buat semua Gambar Yang diup
-        if (isset($_POST['category']) && is_array($_POST['category'])) {
+        $newCafeId = (int) $sqlConn->insert_id;
+
+        if (!empty($categories)) {
             $stmtCat = $sqlConn->prepare("INSERT INTO cafe_categories (cafe_id, category_name) VALUES (?, ?)");
-            foreach ($_POST['category'] as $catName) {
-                $cleanCat = htmlspecialchars($catName);
-                $stmtCat->bind_param("is", $newCafeId, $cleanCat);
+            foreach ($categories as $categoryName) {
+                $stmtCat->bind_param("is", $newCafeId, $categoryName);
                 $stmtCat->execute();
             }
-            // Jangan DI CLOSE STMT BELUM SELESAI
         }
-        if (isset($_FILES['cafePicture']) && $_FILES['cafePicture']['error'][0] !== UPLOAD_ERR_NO_FILE) {
+
+        $files = $_FILES['cafePicture'] ?? null;
+        $hasUploadedFiles = is_array($files)
+            && isset($files['name'], $files['tmp_name'], $files['size'], $files['error'])
+            && is_array($files['name'])
+            && is_array($files['tmp_name'])
+            && is_array($files['size'])
+            && is_array($files['error']);
+
+        if ($hasUploadedFiles) {
             $stmtPhoto = $sqlConn->prepare("INSERT INTO cafe_photos (cafe_id, file_path) VALUES (?, ?)");
-            // NOTE - Uploads sementara berada di Public.
-            // FIXME - Nanti kita benerin jadi keluar dan bikin jembatan buat ngimport ke Public
             $uploadDir = __DIR__ . "/../../public/uploads/cafe_image/";
-            // Bikin folder kalo belum ada Folder Uploads
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
+
+            if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
+                throw new RuntimeException('Folder upload tidak bisa dibuat.');
             }
-            $totalFiles = count($_FILES['cafePicture']['name']);
+
+            $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+            $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            $totalFiles = count($files['name']);
 
             for ($i = 0; $i < $totalFiles; $i++) {
-                $fileName = $_FILES['cafePicture']['name'][$i];
-                $fileTmp  = $_FILES['cafePicture']['tmp_name'][$i];
-                $fileSize = $_FILES['cafePicture']['size'][$i];
-                $fileError = $_FILES['cafePicture']['error'][$i];
-                // Kalau File Tidak Error
-                if ($fileError === 0) {
-                    $allowedExt = ['jpg', 'jpeg', 'png', 'webp'];
-                    $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-                    if (in_array($fileExt, $allowedExt)) {
-                        // Validasi size 7MB
-                        if ($fileSize < 7000000) {
-                            $newFileName = uniqid('cafe_', true) . "." . $fileExt;
-                            $fileDestination = $uploadDir . $newFileName;
-                            if (move_uploaded_file($fileTmp, $fileDestination)) {
-                                $dbPath = '/uploads/cafe_image/' . $newFileName;
+                $fileError = (int) $files['error'][$i];
 
-                                $stmtPhoto->bind_param("is", $newCafeId, $dbPath);
-                                $stmtPhoto->execute();
-                            }
-                        }
-                    }
+                if ($fileError !== UPLOAD_ERR_OK) {
+                    continue;
+                }
+
+                $fileName = (string) $files['name'][$i];
+                $fileTmp = (string) $files['tmp_name'][$i];
+                $fileSize = (int) $files['size'][$i];
+                $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+                if (!in_array($fileExt, $allowedExtensions, true) || $fileSize <= 0 || $fileSize >= 7000000 || !is_uploaded_file($fileTmp)) {
+                    continue;
+                }
+
+                $finfo = new finfo(FILEINFO_MIME_TYPE);
+                $mimeType = $finfo->file($fileTmp);
+                if (!in_array($mimeType, $allowedMimeTypes, true)) {
+                    continue;
+                }
+
+                $newFileName = uniqid('cafe_', true) . "." . $fileExt;
+                $fileDestination = $uploadDir . $newFileName;
+
+                if (move_uploaded_file($fileTmp, $fileDestination)) {
+                    $uploadedFiles[] = $fileDestination;
+                    $dbPath = '/uploads/cafe_image/' . $newFileName;
+                    $stmtPhoto->bind_param("is", $newCafeId, $dbPath);
+                    $stmtPhoto->execute();
                 }
             }
         }
-        // kalau Semua Sukses Commit
+
         $sqlConn->commit();
         $_SESSION['alert_success'][] = ['type' => 'success_add_cafe', 'message' => 'Cafe berhasil ditambahkan!'];
         $redirectPath = '/cafe/update';
-    } catch (Exception $e) {
-        // Kalau Gagal Di Rollback
-        $sqlConn->rollback();
-        error_log("Add Cafe Error: " . $e->getMessage());
+    } catch (\Throwable $th) {
+        try {
+            $sqlConn->rollback();
+        } catch (\Throwable $ignored) {
+            // Tidak ada transaksi aktif.
+        }
+
+        foreach ($uploadedFiles as $uploadedFile) {
+            if (is_file($uploadedFile)) {
+                unlink($uploadedFile);
+            }
+        }
+
+        error_log("Add Cafe Error: " . $th->getMessage());
         $_SESSION['alert'][] = ['type' => 'error', 'message' => 'Gagal menambahkan cafe. Cek log sistem.'];
     } finally {
-        // Bersihkan Statement (Cek isset dulu biar gak error object)
-        if (isset($stmtCafe) && $stmtCafe) $stmtCafe->close();
-        if (isset($stmtCat) && $stmtCat) $stmtCat->close();
-        if (isset($stmtPhoto) && $stmtPhoto) $stmtPhoto->close();
-
-        // Selalu TUtup WAJIB
-        if (isset($sqlConn) && $sqlConn) $sqlConn->close();
+        if ($stmtCafe instanceof mysqli_stmt) {
+            $stmtCafe->close();
+        }
+        if ($stmtCat instanceof mysqli_stmt) {
+            $stmtCat->close();
+        }
+        if ($stmtPhoto instanceof mysqli_stmt) {
+            $stmtPhoto->close();
+        }
+        if ($sqlConn instanceof mysqli) {
+            $sqlConn->close();
+        }
     }
 } else {
     $_SESSION['alert'][] = ['type' => 'error', 'message' => 'Akses ilegal.'];
 }
+
 header("Location: " . $redirectPath);
 exit();

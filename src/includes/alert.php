@@ -29,12 +29,12 @@ if (isset($_SESSION['alert_success'])):
             <div class="alert alert-success alert-dismissible fade show alerta alerta" role="alert">
                 <strong>
                     <?php
-                    echo $alerta['type']
+                    echo htmlspecialchars((string) $alerta['type'], ENT_QUOTES, 'UTF-8');
                     ?>
                 </strong>
                 <p>
                     <?php
-                    echo $alerta['message']
+                    echo htmlspecialchars((string) $alerta['message'], ENT_QUOTES, 'UTF-8');
                     ?>
                 </p>
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>

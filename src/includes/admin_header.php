@@ -33,7 +33,7 @@
                 data-bs-toggle="tooltip"
                 data-bs-placement="top"
                 title="Logout dari Akun"
-                onclick="return confirm('Serius nih mau logout, <?php echo htmlspecialchars($_SESSION['username']); ?>?');">
+                onclick="return confirm('Serius nih mau logout, ' + <?= htmlspecialchars(json_encode((string) ($_SESSION['username'] ?? '')), ENT_QUOTES, 'UTF-8') ?> + '?');">
                 Welcome Back, <?php echo htmlspecialchars($_SESSION['username']); ?>
             </a>
         </div>

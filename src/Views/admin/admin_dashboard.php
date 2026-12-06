@@ -1,23 +1,40 @@
 <?php
 require_once __DIR__ . "/../../Core/database.php";
-// Kali ini nyoba ga pake MYSQLI
-$resCafe = $sqlConn->query("SELECT COUNT(*) as total FROM cafes");
-$totalCafe = $resCafe->fetch_assoc()['total'] ?? 0;
-// Ngitung Total Users
-$resUser = $sqlConn->query("SELECT COUNT(*) as total FROM users");
-$totalUser = $resUser->fetch_assoc()['total'] ?? 0;
-// Ngambil data dari DB Cafes
-$sqlRecent = "SELECT 
-                c.cafe_id, 
-                c.cafe_name, 
-                c.cafe_description,
-                c.created_at,
-                (SELECT file_path FROM cafe_photos cp WHERE cp.cafe_id = c.cafe_id LIMIT 1) as thumbnail
-              FROM cafes c 
-              ORDER BY c.cafe_id DESC 
-              LIMIT 5"; // Nampilin 5 cafe terakhir
 
-$recentCafes = $sqlConn->query($sqlRecent);
+$totalCafe = 0;
+$totalUser = 0;
+$recentCafes = null;
+
+if ($sqlConn) {
+    try {
+        $resCafe = $sqlConn->query("SELECT COUNT(*) as total FROM cafes");
+        $totalCafe = (int) ($resCafe->fetch_assoc()['total'] ?? 0);
+
+        $resUser = $sqlConn->query("SELECT COUNT(*) as total FROM users");
+        $totalUser = (int) ($resUser->fetch_assoc()['total'] ?? 0);
+
+        $sqlRecent = "SELECT 
+                        c.cafe_id, 
+                        c.cafe_name, 
+                        c.cafe_description,
+                        c.created_at,
+                        (SELECT file_path FROM cafe_photos cp WHERE cp.cafe_id = c.cafe_id LIMIT 1) as thumbnail
+                      FROM cafes c 
+                      ORDER BY c.cafe_id DESC 
+                      LIMIT 5";
+        $recentCafes = $sqlConn->query($sqlRecent);
+    } catch (\Throwable $th) {
+        error_log('admin_dashboard error: ' . $th->getMessage());
+        $_SESSION['alert'][] = [
+            'type' => 'error',
+            'message' => 'Gagal mengambil data dashboard.'
+        ];
+    } finally {
+        if ($sqlConn instanceof mysqli) {
+            $sqlConn->close();
+        }
+    }
+}
 ?>
 
 <div class="main-container admin-dashboard">
@@ -58,7 +75,7 @@ $recentCafes = $sqlConn->query($sqlRecent);
                     <?php if ($recentCafes && $recentCafes->num_rows > 0): ?>
                         <?php while ($cafe = $recentCafes->fetch_assoc()):
                             $imgSrc = !empty($cafe['thumbnail']) ? $cafe['thumbnail'] : '/assets/img/default-cafe.png';
-                            $shortDesc = substr($cafe['cafe_description'], 0, 100) . '...';
+                            $shortDesc = substr((string) $cafe['cafe_description'], 0, 100) . '...';
                         ?>
                             <div class="card mb-3" style="max-width: 100%; max-height:150px;">
                                 <div class="row g-0">

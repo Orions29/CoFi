@@ -1,6 +1,6 @@
 <?php
 // Salting Procedure
-$regisSalt = $_ENV['REGIS_SALT'];
+$regisSalt = (string) ($_ENV['REGIS_SALT'] ?? '');
 $_SESSION['regis_token'] = $regisSalt . bin2hex(random_bytes(20));
 unset($_SESSION['login_token']);
 ?>
@@ -28,9 +28,7 @@ unset($_SESSION['login_token']);
         <div class="form-main-container">
             <form action="/" method="post">
                 <input type="hidden" name="action" value="regis_attempt">
-                <input type="hidden" name="regis_token_attempt" value="<?php
-                                                                        echo $_SESSION['regis_token'];
-                                                                        ?>">
+                <input type="hidden" name="regis_token_attempt" value="<?= htmlspecialchars($_SESSION['regis_token'], ENT_QUOTES, 'UTF-8') ?>">
                 <div class="mb-2" id="emailRegisContainer">
                     <label for="userEmailRegis" class="form-label regis">Your Email</label>
                     <input type="email" class="form-control" aria-describedby="emailHelp" id="userEmailRegis" name="userEmailRegis" placeholder="coffe@maker" required>

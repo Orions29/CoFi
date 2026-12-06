@@ -88,7 +88,7 @@ CREATE TABLE `cafe_photos` (
 --
 
 INSERT INTO `cafe_photos` (`photo_id`, `cafe_id`, `file_path`) VALUES
-(6, 14, '/uploads/cafe_image/cafe_6921d1197ebbf7.17869995.webp');
+(6, 14, '/uploads/cafe_image/cafe_6926838fd2f333.01913611.jpg');
 
 -- --------------------------------------------------------
 

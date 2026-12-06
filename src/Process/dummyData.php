@@ -95,8 +95,8 @@ $sqlConn->begin_transaction();
 
 try {
 
-    $stmtUser = $sqlConn->prepare("INSERT INTO USERS (USERNAME, USER_PASSWORD, USER_EMAIL) VALUES (?,?,?)");
-    $stmtDetail = $sqlConn->prepare("INSERT INTO USER_DETAILS (USER_BIRTHDAY, USER_FULL_NAME, JOB, USER_ID) VALUES (?,?,?,?)");
+    $stmtUser = $sqlConn->prepare("INSERT INTO users (username, user_password, user_email) VALUES (?,?,?)");
+    $stmtDetail = $sqlConn->prepare("INSERT INTO user_details (user_birthday, user_full_name, job, user_id) VALUES (?,?,?,?)");
 
     foreach ($pejabatList as $p) {
 

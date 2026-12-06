@@ -3,7 +3,7 @@
         'name' => 'orions29/cofi.cafe',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '8ffcafd7bd7ab00bf61af9dcc0c5ffd724f171da',
+        'reference' => 'b03656a210cdd05126f2e1a9a582d93cfa43831f',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'orions29/cofi.cafe' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '8ffcafd7bd7ab00bf61af9dcc0c5ffd724f171da',
+            'reference' => 'b03656a210cdd05126f2e1a9a582d93cfa43831f',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
