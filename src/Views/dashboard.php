@@ -334,16 +334,14 @@
 
         const map = new mapboxgl.Map({
             container: 'map',
-            style: 'mapbox://styles/mapbox/streets-v12',
+            style: 'mapbox://styles/orions175/cmhlpivkl002e01pg3mns63q9',
             center: DEFAULT_CENTER,
-            zoom: 13.8,
-            bearing: 0,
-            pitch: 0,
-            pitchWithRotate: false,
-            dragRotate: false,
+            zoom: 15,
+            bearing: -110.30,
+            pitch: 45,
             antialias: true
         });
-        map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
+        map.addControl(new mapboxgl.NavigationControl(), 'top-right');
 
         const geolocateControl = new mapboxgl.GeolocateControl({
             positionOptions: { enableHighAccuracy: true },
@@ -486,14 +484,15 @@
                 `;
             }).join('');
         }
-
+        
         window.focusCafe = function(id) {
             const cafe = window.cafesData[id];
             if (!cafe) return;
             map.flyTo({
                 center: [cafe.lng, cafe.lat],
-                zoom: 16.5,
-                pitch: 0,
+                zoom: 50,
+                pitch: 60,
+                bearing: map.getBearing(),
                 duration: 1000
             });
             window.showSidebar(id);
@@ -725,6 +724,15 @@
 
         map.on('load', () => {
             hidePreloader();
+
+            // Animasi pembuka: zoom + tilt ke tampilan 3D
+            map.flyTo({
+                center: DEFAULT_CENTER,
+                zoom: 16.84,
+                bearing: -140.30,
+                pitch: 70.59,
+                duration: 3000
+            });
 
             // GeoJSON Source & Layers for Radius Buffer
             map.addSource('lbs-radius-source', {

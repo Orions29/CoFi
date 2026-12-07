@@ -23,6 +23,21 @@ $_SESSION['add_cafe_token'] = $loginSalt . bin2hex(random_bytes(20));
                         <label for="fullNameRegis" class="form-label regis">Nama Cafe</label>
                         <input type="text" class="form-control" id="namaCafeAdd" name="namaCafeAdd" placeholder="Coffe Maker" required oninvalid="this.setCustomValidity('Woi, namanya')" oninput="this.setCustomValidity('')">
                     </div>
+                    <div class="mb-3">
+                        <label for="gmapLinkInput" class="form-label regis">Link Google Maps (Opsional)</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="gmapLinkInput" name="gmapLinkInput"
+                                placeholder="Tempel link Google Maps: https://maps.app.goo.gl/... atau https://www.google.com/maps/@..."
+                                autocomplete="off">
+                            <button class="btn" type="button" id="btnConvertGmap"
+                                style="background-color: var(--ca-primary); color: #fff; border: none; font-weight: 600; white-space: nowrap;">
+                                <i class="bi bi-geo-alt"></i> Convert
+                            </button>
+                        </div>
+                        <small id="gmapConvertStatus" class="form-text text-muted d-block mt-1" style="font-size: 0.78rem;">
+                            Tempel link lokasi dari Google Maps, lalu klik Convert untuk mengisi Longitude &amp; Latitude otomatis.
+                        </small>
+                    </div>
                     <div class="d-flex justify-content-between gap-3">
                         <div class="w-50"> <label for="cafeLongitude" class="form-label regis">Longitude</label>
                             <div class="input-group mb-3">
@@ -230,39 +245,138 @@ $_SESSION['add_cafe_token'] = $loginSalt . bin2hex(random_bytes(20));
 
     updateSelectedCategories();
 
+    // ===== Convert Link Google Maps -> Latitude/Longitude =====
+    const gmapLinkInput = document.getElementById('gmapLinkInput');
+    const btnConvertGmap = document.getElementById('btnConvertGmap');
+    const gmapConvertStatus = document.getElementById('gmapConvertStatus');
+
+    let pickerMap = null;
+    let pickerMarker = null;
+
+    function setGmapStatus(message, type = 'muted') {
+        const colorClass = {
+            success: 'text-success',
+            error: 'text-danger',
+            info: 'text-primary',
+            muted: 'text-muted'
+        }[type] || 'text-muted';
+
+        gmapConvertStatus.classList.remove('text-muted', 'text-success', 'text-danger', 'text-primary');
+        gmapConvertStatus.classList.add(colorClass);
+        gmapConvertStatus.innerText = message;
+    }
+
+    // Dipakai bareng oleh klik peta dan hasil convert link Google Maps.
+    function setPickerLocation(lng, lat, options = {}) {
+        const lngNum = Number(lng);
+        const latNum = Number(lat);
+
+        if (!Number.isFinite(lngNum) || !Number.isFinite(latNum)) return;
+
+        document.getElementById('cafeLongitude').value = lngNum.toFixed(6);
+        document.getElementById('cafeLatitude').value = latNum.toFixed(6);
+
+        const preview = document.getElementById('pickerAddressPreview');
+        preview.innerText = `Koordinat terpilih: ${latNum.toFixed(6)}, ${lngNum.toFixed(6)} (mengambil alamat...)`;
+
+        if (pickerMap) {
+            if (pickerMarker) pickerMarker.remove();
+            pickerMarker = new mapboxgl.Marker({ color: '#305669' })
+                .setLngLat([lngNum, latNum])
+                .addTo(pickerMap);
+
+            pickerMap.flyTo({
+                center: [lngNum, latNum],
+                zoom: options.zoom || 16.5,
+                duration: options.flyDuration || 900
+            });
+        }
+
+        if (typeof mapboxgl === 'undefined' || !mapboxgl.accessToken) return;
+
+        fetch(`https://api.mapbox.com/search/geocode/v6/reverse?longitude=${lngNum}&latitude=${latNum}&access_token=${mapboxgl.accessToken}&limit=1`)
+            .then(r => r.json())
+            .then(d => {
+                if (d.features?.length > 0) {
+                    const addr = d.features[0].properties.full_address || d.features[0].properties.place_formatted;
+                    preview.innerText = `Lokasi: ${addr}`;
+                }
+            })
+            .catch(() => {
+                preview.innerText = `Koordinat terpilih: ${latNum.toFixed(6)}, ${lngNum.toFixed(6)}`;
+            });
+    }
+
+    async function convertGmapLink() {
+        const rawLink = gmapLinkInput.value.trim();
+
+        if (!rawLink) {
+            setGmapStatus('Tempel link Google Maps terlebih dahulu.', 'error');
+            gmapLinkInput.focus();
+            return;
+        }
+
+        const originalLabel = btnConvertGmap.innerHTML;
+        btnConvertGmap.disabled = true;
+        btnConvertGmap.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Mencari...';
+        setGmapStatus('Mengambil koordinat dari link Google Maps...', 'info');
+
+        try {
+            const response = await fetch(`/api/resolve_gmaps.php?url=${encodeURIComponent(rawLink)}`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok || !data.ok) {
+                throw new Error(data.error || 'Gagal mengambil koordinat dari link tersebut.');
+            }
+
+            const lat = Number(data.lat);
+            const lng = Number(data.lng);
+
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+                throw new Error('Koordinat dari link tidak valid.');
+            }
+
+            setPickerLocation(lng, lat, { flyDuration: 1200 });
+            setGmapStatus(`Berhasil! Koordinat terisi otomatis: ${lat.toFixed(6)}, ${lng.toFixed(6)}`, 'success');
+        } catch (error) {
+            setGmapStatus(error.message || 'Gagal mengambil koordinat. Coba salin link dari address bar Google Maps.', 'error');
+        } finally {
+            btnConvertGmap.disabled = false;
+            btnConvertGmap.innerHTML = originalLabel;
+        }
+    }
+
+    btnConvertGmap.addEventListener('click', convertGmapLink);
+
+    // Enter di input link jangan submit form, tapi jalankan convert.
+    gmapLinkInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            convertGmapLink();
+        }
+    });
+
+    // Auto-convert saat link di-paste.
+    gmapLinkInput.addEventListener('paste', () => {
+        setTimeout(() => {
+            if (gmapLinkInput.value.trim()) convertGmapLink();
+        }, 50);
+    });
+
     // Interactive Map Coordinate Picker (Geospatial Admin Tool)
     if (typeof mapboxgl !== 'undefined' && document.getElementById('adminPickerMap')) {
         mapboxgl.accessToken = '<?= $_ENV['MAPBOX_API'] ?? '' ?>';
-        const pickerMap = new mapboxgl.Map({
+        pickerMap = new mapboxgl.Map({
             container: 'adminPickerMap',
             style: 'mapbox://styles/mapbox/streets-v12',
             center: [110.366857, -7.783231],
             zoom: 13
         });
-        let pickerMarker = null;
 
         pickerMap.on('click', (e) => {
-            const lng = e.lngLat.lng.toFixed(6);
-            const lat = e.lngLat.lat.toFixed(6);
-            document.getElementById('cafeLongitude').value = lng;
-            document.getElementById('cafeLatitude').value = lat;
-
-            if (pickerMarker) pickerMarker.remove();
-            pickerMarker = new mapboxgl.Marker({ color: '#305669' })
-                .setLngLat([e.lngLat.lng, e.lngLat.lat])
-                .addTo(pickerMap);
-
-            const preview = document.getElementById('pickerAddressPreview');
-            preview.innerText = `Koordinat terpilih: ${lat}, ${lng} (mengambil alamat...)`;
-            fetch(`https://api.mapbox.com/search/geocode/v6/reverse?longitude=${lng}&latitude=${lat}&access_token=${mapboxgl.accessToken}&limit=1`)
-                .then(r => r.json())
-                .then(d => {
-                    if (d.features?.length > 0) {
-                        const addr = d.features[0].properties.full_address || d.features[0].properties.place_formatted;
-                        preview.innerText = `Lokasi: ${addr}`;
-                    }
-                })
-                .catch(() => {});
+            setPickerLocation(e.lngLat.lng, e.lngLat.lat);
         });
     }
 </script>
