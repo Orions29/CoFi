@@ -991,3 +991,714 @@ body {
     max-width: 250px;
   }
 }
+
+/* ============================================================
+   CoFi unified user-surface system
+   Reference: the rust/cream site header + Homenaje display type.
+   Scope: .cofi-page (catalogue, geospatial, map) and auth forms.
+   ============================================================ */
+:root {
+  --ca-primary-strong: #a65f41;
+  --ca-primary-dark: #8f4f35;
+  --ca-primary-soft: rgba(193, 120, 90, 0.12);
+  --ca-primary-line: rgba(193, 120, 90, 0.24);
+  --ca-secondary-strong: #63753a;
+  --ca-secondary-soft: rgba(132, 153, 79, 0.16);
+  --ca-accent-soft: rgba(252, 181, 59, 0.2);
+  --ca-surface: #fffdf8;
+  --ca-surface-alt: #fbf5e6;
+  --ca-text: #3f3a34;
+  --ca-text-muted: #7a7064;
+  --ca-radius: 14px;
+  --ca-radius-sm: 10px;
+  --ca-shadow: 0 8px 24px rgba(70, 45, 28, 0.09);
+  --ca-shadow-lift: 0 14px 34px rgba(70, 45, 28, 0.14);
+  --ca-font-display: "Homenaje", "Segoe UI", sans-serif;
+  --ca-font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- Page canvas + headings ---------- */
+.cofi-page,
+.cofi-page * {
+  font-family: var(--ca-font-body);
+}
+.cofi-page {
+  color: var(--ca-text);
+}
+.cofi-page .material-symbols-outlined {
+  font-family: "Material Symbols Outlined" !important;
+}
+.cofi-page h1,
+.cofi-page h2,
+.cofi-page h3,
+.cofi-page h4,
+.cofi-page h5,
+.cofi-page h6,
+.cofi-page .brand-title,
+.cofi-page .homenaje-regular,
+.cofi-page .btn,
+.cofi-page .cofi-section-title,
+.cofi-page .cofi-card-header > strong,
+.cofi-page .cofi-card-header h6,
+.cofi-page .gi-kpi-value,
+.cofi-page .lbs-panel-header strong,
+#cafeSidebar .offcanvas-title,
+#cafeSidebar h6 {
+  font-family: var(--ca-font-display);
+}
+.cofi-page .title-container > h1,
+.cofi-page .brand-title {
+  font-family: var(--ca-font-display);
+  font-size: 3.35rem;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  color: var(--ca-primary) !important;
+}
+.cofi-page .cofi-page-subtitle {
+  max-width: 64ch;
+  margin: 0.15rem auto 0.75rem;
+  font-family: var(--ca-font-body);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ca-text-muted);
+}
+.cofi-page .title-container .divider-soft {
+  width: min(100%, 760px);
+  margin: 0.4rem auto 0;
+  border: 0;
+  border-top: 3px dashed rgba(193, 120, 90, 0.35);
+}
+.cofi-page .text-muted {
+  color: var(--ca-text-muted) !important;
+}
+.cofi-page .text-primary,
+.text-cofi {
+  color: var(--ca-primary-strong) !important;
+}
+
+/* ---------- Surfaces ---------- */
+.cofi-card {
+  background: var(--ca-surface);
+  border: 0;
+  border-radius: var(--ca-radius);
+  box-shadow: var(--ca-shadow);
+}
+.cofi-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--ca-surface-alt);
+  border-bottom: 1px solid var(--ca-primary-line);
+  border-radius: var(--ca-radius) var(--ca-radius) 0 0;
+}
+.cofi-card-header > strong,
+.cofi-card-header h6 {
+  margin: 0;
+  font-family: var(--ca-font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: var(--ca-primary);
+}
+.cofi-subcard {
+  background: var(--ca-surface-alt);
+  border-radius: var(--ca-radius-sm);
+  padding: 0.65rem 0.8rem;
+}
+.cofi-panel-header {
+  background: var(--ca-primary-strong);
+  color: #fff;
+}
+.cofi-panel-header .offcanvas-title {
+  font-family: var(--ca-font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Section labels ---------- */
+.cofi-page .filter-container h3,
+.cofi-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.7rem;
+  font-family: var(--ca-font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--ca-primary);
+}
+
+/* ---------- Buttons ---------- */
+.btn.btn-cofi-primary,
+.btn.btn-cofi-outline,
+.btn.btn-cofi-secondary,
+.btn.btn-cofi-accent,
+.btn.btn-cofi-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid transparent;
+  border-radius: var(--ca-radius-sm);
+  font-family: var(--ca-font-display);
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1.1;
+  text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease,
+    border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.btn.btn-cofi-primary {
+  background: var(--ca-primary-strong);
+  border-color: var(--ca-primary-strong);
+  color: #fff;
+}
+.btn.btn-cofi-primary:hover,
+.btn.btn-cofi-primary:focus {
+  background: var(--ca-primary-dark);
+  border-color: var(--ca-primary-dark);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(143, 79, 53, 0.28);
+}
+.btn.btn-cofi-outline {
+  background: var(--ca-surface);
+  border-color: var(--ca-primary);
+  color: var(--ca-primary-strong);
+}
+.btn.btn-cofi-outline:hover,
+.btn.btn-cofi-outline:focus {
+  background: var(--ca-primary-soft);
+  border-color: var(--ca-primary-strong);
+  color: var(--ca-primary-dark);
+}
+.btn.btn-cofi-secondary {
+  background: var(--ca-secondary-strong);
+  border-color: var(--ca-secondary-strong);
+  color: #fff;
+}
+.btn.btn-cofi-secondary:hover,
+.btn.btn-cofi-secondary:focus {
+  background: #526230;
+  border-color: #526230;
+  color: #fff;
+  transform: translateY(-1px);
+}
+.btn.btn-cofi-accent {
+  background: var(--ca-accent);
+  border-color: var(--ca-accent);
+  color: #4a3408;
+}
+.btn.btn-cofi-accent:hover,
+.btn.btn-cofi-accent:focus {
+  background: #f0a51f;
+  border-color: #f0a51f;
+  color: #3d2b06;
+}
+.btn.btn-cofi-ghost {
+  background: transparent;
+  border-color: rgba(193, 120, 90, 0.28);
+  color: var(--ca-text);
+}
+.btn.btn-cofi-ghost:hover,
+.btn.btn-cofi-ghost:focus {
+  background: var(--ca-surface-alt);
+  border-color: var(--ca-primary);
+  color: var(--ca-primary-dark);
+}
+.btn.btn-cofi-primary:active,
+.btn.btn-cofi-outline:active,
+.btn.btn-cofi-secondary:active,
+.btn.btn-cofi-accent:active,
+.btn.btn-cofi-ghost:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+.btn.btn-cofi-primary:focus-visible,
+.btn.btn-cofi-outline:focus-visible,
+.btn.btn-cofi-secondary:focus-visible,
+.btn.btn-cofi-accent:focus-visible,
+.btn.btn-cofi-ghost:focus-visible,
+.filter-btn:focus-visible {
+  outline: 3px solid rgba(193, 120, 90, 0.4);
+  outline-offset: 2px;
+}
+
+/* ---------- Forms ---------- */
+.cofi-page .form-control,
+.cofi-page .form-select,
+.form-main-container .form-control,
+.form-main-container .form-select {
+  padding: 0.5rem 0.75rem;
+  font-family: var(--ca-font-body);
+  color: var(--ca-text);
+  background-color: #fff;
+  border: 1px solid var(--ca-primary-line);
+  border-radius: var(--ca-radius-sm);
+}
+.cofi-page .form-control:focus,
+.cofi-page .form-select:focus,
+.form-main-container .form-control:focus,
+.form-main-container .form-select:focus {
+  border-color: var(--ca-primary);
+  box-shadow: 0 0 0 4px var(--ca-primary-soft);
+}
+.cofi-page .form-control::placeholder,
+.form-main-container .form-control::placeholder {
+  color: var(--ca-text-muted);
+  opacity: 1;
+}
+.cofi-page .form-check-input,
+.form-main-container .form-check-input {
+  border-color: var(--ca-primary-line);
+}
+.cofi-page .form-check-input:checked,
+.form-main-container .form-check-input:checked {
+  background-color: var(--ca-primary-strong);
+  border-color: var(--ca-primary-strong);
+}
+.cofi-page .form-check-input:focus {
+  border-color: var(--ca-primary);
+  box-shadow: 0 0 0 0.2rem var(--ca-primary-soft);
+}
+
+/* ---------- Badges ---------- */
+.badge.cofi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.36rem 0.62rem;
+  border-radius: 999px;
+  font-family: var(--ca-font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.badge.cofi-badge-neutral {
+  background: #efe7d5;
+  color: #5d5449;
+}
+.badge.cofi-badge-accent {
+  background: var(--ca-accent);
+  color: #4a3408;
+}
+.badge.cofi-badge-olive {
+  background: #e6ecd6;
+  color: #46552a;
+}
+.badge.cofi-badge-rust {
+  background: var(--ca-primary-soft);
+  color: var(--ca-primary-dark);
+}
+.badge.cofi-badge-danger {
+  background: #f5d9d2;
+  color: #8a2308;
+}
+
+/* Category tags — one vocabulary across catalogue, sidebar, map */
+.cofi-page .badge.cat-productivity,
+.cofi-page .cafe-card .card-details .badge.cat-productivity,
+.cofi-page .badge.map-cafe-detail.cat-productivity {
+  background-color: #6b7d3c !important;
+  color: #fff !important;
+}
+.cofi-page .badge.cat-social,
+.cofi-page .badge.cat-social-space,
+.cofi-page .cafe-card .card-details .badge.cat-social,
+.cofi-page .badge.map-cafe-detail.cat-social-space {
+  background-color: var(--ca-accent) !important;
+  color: #4a3408 !important;
+}
+.cofi-page .badge.cat-roastery,
+.cofi-page .cafe-card .card-details .badge.cat-roastery,
+.cofi-page .badge.map-cafe-detail.cat-roastery {
+  background-color: var(--ca-primary-strong) !important;
+  color: #fff !important;
+}
+.cofi-page .badge.cat-live-music,
+.cofi-page .badge.map-cafe-detail.cat-live-music {
+  background-color: #8abeb9 !important;
+  color: #1f3f3c !important;
+}
+.cofi-page .badge.cat-outdoor-seating,
+.cofi-page .badge.map-cafe-detail.cat-outdoor-seating {
+  background-color: #a8bba3 !important;
+  color: #2f3a2c !important;
+}
+.cofi-page .badge.cat-pet-friendly,
+.cofi-page .badge.red,
+.cofi-page .cafe-card .card-details .badge.red,
+.cofi-page .badge.map-cafe-detail.cat-pet-friendly {
+  background-color: #a72703 !important;
+  color: #fff !important;
+}
+.cofi-page .badge.cat-default,
+.cofi-page .cafe-card .card-details .badge.cat-default {
+  background-color: #efe7d5 !important;
+  color: #5d5449 !important;
+}
+
+/* ---------- Catalogue ---------- */
+.cofi-page .filter-container {
+  top: 110px;
+  background: var(--ca-surface);
+  border: 0;
+  border-radius: var(--ca-radius);
+  box-shadow: var(--ca-shadow);
+}
+.cofi-page .filter-btn {
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--ca-primary-line);
+  border-radius: var(--ca-radius-sm);
+  background: transparent;
+  color: var(--ca-text);
+  font-family: var(--ca-font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  text-align: left;
+  transition: background-color 0.18s ease, color 0.18s ease,
+    border-color 0.18s ease;
+}
+.cofi-page .filter-container .filter-btn:hover {
+  background: var(--ca-primary-soft) !important;
+  border-color: var(--ca-primary);
+  color: var(--ca-primary-dark) !important;
+}
+.cofi-page .filter-btn.active {
+  background: var(--ca-primary-strong);
+  border-color: var(--ca-primary-strong);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(143, 79, 53, 0.22);
+}
+.cofi-page .cafe-card {
+  background: var(--ca-surface);
+  border: 0;
+  border-radius: var(--ca-radius);
+  box-shadow: var(--ca-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.cofi-page .cafe-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ca-shadow-lift);
+}
+.cofi-page .cafe-card .card-details h2 {
+  font-family: var(--ca-font-display);
+  color: var(--ca-primary);
+}
+.cofi-page .cafe-card .cafe-location {
+  color: var(--ca-text-muted);
+  font-family: var(--ca-font-body);
+  font-size: 0.92rem;
+}
+.cofi-page .cafe-card .cafe-location i {
+  color: var(--ca-primary);
+}
+.cofi-page .cafe-card .cafe-desc {
+  color: var(--ca-text);
+  font-family: var(--ca-font-body);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.cofi-page .cafe-card .action-buttons .btn {
+  padding: 0.5rem 1rem;
+  border-radius: var(--ca-radius-sm);
+  font-size: 1.02rem;
+}
+
+/* ---------- Geospatial hub ---------- */
+.cofi-page .gi-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  height: 100%;
+  padding: 1rem 1.1rem;
+}
+.cofi-page .gi-kpi-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ca-text-muted);
+}
+.cofi-page .gi-kpi-value {
+  font-family: var(--ca-font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ca-primary);
+}
+.cofi-page .gi-kpi--olive .gi-kpi-value {
+  color: #63753a;
+}
+.cofi-page .gi-kpi--accent .gi-kpi-value {
+  color: #b0720a;
+}
+.cofi-page .gi-kpi-note {
+  font-size: 0.78rem;
+  color: var(--ca-text-muted);
+}
+.cofi-page .gi-insight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.9rem 1.1rem;
+}
+.cofi-page .gi-insight strong {
+  color: var(--ca-primary-dark);
+}
+.cofi-page .gi-map-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.cofi-page .gi-map-header > strong {
+  font-family: var(--ca-font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: var(--ca-primary);
+}
+.cofi-page .gi-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ca-text);
+}
+.cofi-page .gi-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.78rem;
+  color: var(--ca-text-muted);
+}
+.cofi-page .gi-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 0.35rem;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+.cofi-page .gi-star {
+  color: #8f5c00;
+}
+.cofi-page .cofi-table {
+  margin-bottom: 0;
+  font-family: var(--ca-font-body);
+  font-size: 0.88rem;
+}
+.cofi-page .cofi-table thead th {
+  background: var(--ca-surface-alt);
+  color: var(--ca-primary-dark);
+  font-family: var(--ca-font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--ca-primary-line);
+}
+.cofi-page .cofi-table tbody td {
+  color: var(--ca-text);
+  vertical-align: middle;
+  border-color: rgba(193, 120, 90, 0.12);
+}
+.cofi-page .cofi-table tbody tr:hover {
+  background: rgba(252, 181, 59, 0.06);
+}
+
+/* ---------- Map dashboard ---------- */
+.lbs-panel {
+  background: var(--ca-surface);
+  border: 1px solid var(--ca-primary-line);
+  box-shadow: var(--ca-shadow);
+  font-family: var(--ca-font-body);
+  backdrop-filter: none;
+}
+.lbs-panel-header {
+  background: var(--ca-primary-strong);
+  font-family: var(--ca-font-display);
+}
+.lbs-panel-header strong {
+  font-family: var(--ca-font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.lbs-cafe-item {
+  background: var(--ca-surface);
+  border: 1px solid rgba(193, 120, 90, 0.16);
+}
+.lbs-cafe-item:hover {
+  background: var(--ca-primary-soft);
+  border-color: var(--ca-primary);
+}
+.route-banner {
+  background: var(--ca-primary-strong);
+  font-family: var(--ca-font-body);
+}
+.user-pulse-marker {
+  background: var(--ca-accent);
+  box-shadow: 0 0 0 6px rgba(252, 181, 59, 0.3);
+}
+#cafeSidebar {
+  font-family: var(--ca-font-body);
+}
+#cafeSidebar .offcanvas-title {
+  font-family: var(--ca-font-display);
+  font-weight: 400;
+}
+#cafeSidebar h6 {
+  font-family: var(--ca-font-display);
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--ca-primary);
+}
+#cafeSidebar p {
+  color: var(--ca-text-muted);
+}
+.mapboxgl-ctrl-group {
+  overflow: hidden;
+  border-radius: var(--ca-radius-sm);
+  box-shadow: var(--ca-shadow);
+}
+.mapboxgl-ctrl-group button + button {
+  border-top: 1px solid var(--ca-primary-line);
+}
+.mapboxgl-ctrl-group button:hover {
+  background-color: var(--ca-primary-soft);
+}
+
+/* ---------- Auth surfaces ---------- */
+.form-main-container {
+  background: var(--ca-surface);
+  border-radius: 16px;
+  box-shadow: var(--ca-shadow);
+}
+.form-title.login,
+.form-contents-wrapper .form-wrapper .form-title.login {
+  background: var(--ca-primary-strong);
+}
+.form-title.register,
+.form-contents-wrapper .form-wrapper .form-title.register {
+  background: var(--ca-secondary-strong);
+}
+.form-main-container .btn-submit {
+  background: var(--ca-primary-strong);
+  border-color: var(--ca-primary-strong);
+  color: #fff;
+  font-family: var(--ca-font-display);
+}
+.form-main-container .btn-submit:hover,
+.form-main-container .btn-submit:focus {
+  background: var(--ca-primary-dark);
+  border-color: var(--ca-primary-dark);
+  color: #fff;
+}
+.form-main-container .btn-outline-secondary {
+  background: #fff;
+  border-color: var(--ca-primary-line);
+  color: var(--ca-primary-dark);
+}
+.form-main-container .btn-outline-secondary:hover,
+.form-main-container .btn-outline-secondary:focus {
+  background: var(--ca-primary-soft);
+  border-color: var(--ca-primary);
+  color: var(--ca-primary-dark);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 576px) {
+  .cofi-page .title-container > h1,
+  .cofi-page .brand-title {
+    font-size: 2.4rem;
+  }
+  .cofi-page .gi-kpi-value {
+    font-size: 1.7rem;
+  }
+}
+
+/* ---------- Page title spacing under floating tabs ---------- */
+.cofi-page > .title-container {
+  padding-top: 16px;
+}
+
+/* ---------- Responsive user header ---------- */
+@media (max-width: 768px) {
+  .user-dashboard-header {
+    height: auto;
+  }
+  .user-dashboard-header .container-header {
+    padding: 8px 14px;
+    gap: 8px;
+  }
+  .user-dashboard-header .container-header .page-title-wrapper {
+    max-width: none;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .user-dashboard-header .container-header .page-title {
+    gap: 4px;
+    min-width: 0;
+  }
+  .user-dashboard-header .page-title .material-symbols-outlined {
+    font-size: 2rem !important;
+  }
+  .user-dashboard-header .container-header .page-title h1 {
+    font-size: 1.7rem;
+    white-space: nowrap;
+  }
+  .user-dashboard-header .container-header .hero-logo .hero-logo-icons {
+    height: 36px;
+  }
+  .user-dashboard-header .container-header .user-greet {
+    width: auto;
+    max-width: 42%;
+    min-width: 0;
+  }
+  .user-dashboard-header .container-header .user-greet a {
+    font-size: 0.95rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .user-dashboard-header .navbar-tabs.user {
+    margin-top: 52px;
+    gap: 10px;
+    padding: 0 14px;
+  }
+  .user-dashboard-header .navbar-tabs.user .navbar-tab {
+    width: min(46vw, 170px);
+    height: 50px;
+    margin-top: 0;
+    padding: 8px;
+    font-size: 1.15rem;
+  }
+  .user-dashboard-header .navbar-tabs.user .navbar-tab span {
+    font-size: 1.45rem;
+    padding-right: 6px;
+  }
+}
+@media (max-width: 420px) {
+  .user-dashboard-header .container-header .page-title h1 {
+    font-size: 1.45rem;
+  }
+  .user-dashboard-header .container-header .hero-logo .hero-logo-icons {
+    height: 30px;
+  }
+  .user-dashboard-header .container-header .user-greet a {
+    font-size: 0.85rem;
+  }
+  .user-dashboard-header .navbar-tabs.user .navbar-tab {
+    font-size: 1.05rem;
+  }
+}

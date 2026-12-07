@@ -39,12 +39,14 @@ try {
         $userLng = isset($payload['user_lng']) ? (float) $payload['user_lng'] : 0.0;
         $cafeId = isset($payload['cafe_id']) && is_numeric($payload['cafe_id']) ? (int) $payload['cafe_id'] : null;
         $userId = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
+        $isGps = !empty($payload['is_gps']);
 
         $distanceKm = null;
         $withinGeofence = false;
         $geofenceRadiusKm = 0.5; // 500m geofence for verified LBS check-in
+        $hasValidUserCoords = $userLat !== 0.0 && $userLng !== 0.0;
 
-        if ($cafeId !== null && $userLat !== 0.0 && $userLng !== 0.0) {
+        if ($cafeId !== null && $hasValidUserCoords) {
             $stmt = $sqlConn->prepare("SELECT cafe_name, latitude, longitude FROM cafes WHERE cafe_id = ? LIMIT 1");
             $stmt->bind_param("i", $cafeId);
             $stmt->execute();
@@ -60,10 +62,16 @@ try {
             }
         }
 
-        // Persist to spatial_activity_logs if table exists (graceful fallback if not migrated yet)
+        // Check-in hanya sah bila koordinat valid, berasal dari GPS, dan di dalam geofence.
+        $isCheckin = ($activityType === 'checkin');
+        $verified = $isCheckin && $hasValidUserCoords && $isGps && $withinGeofence;
+        $rejected = $isCheckin && !$verified;
+
+        // Persist to spatial_activity_logs if table exists (graceful fallback if not migrated yet).
+        // Check-in yang ditolak tidak disimpan agar tidak dihitung sebagai check-in sah.
         $persisted = false;
         $tableCheck = $sqlConn->query("SHOW TABLES LIKE 'spatial_activity_logs'");
-        if ($tableCheck && $tableCheck->num_rows > 0) {
+        if (!$rejected && $tableCheck && $tableCheck->num_rows > 0) {
             $ins = $sqlConn->prepare(
                 "INSERT INTO spatial_activity_logs (user_id, cafe_id, activity_type, user_lat, user_lng, distance_km)
                  VALUES (?, ?, ?, ?, ?, ?)"
@@ -72,17 +80,42 @@ try {
             $persisted = $ins->execute();
         }
 
+        // Tolak check-in di luar geofence / tanpa GPS (HTTP 403, tidak dihitung sebagai check-in sah).
+        if ($rejected) {
+            if (!$hasValidUserCoords) {
+                $reason = 'Lokasi Anda tidak valid. Aktifkan GPS terlebih dahulu.';
+            } elseif (!$isGps) {
+                $reason = 'Lokasi Anda berasal dari pin/default, bukan GPS. Gunakan "Gunakan GPS" untuk check-in.';
+            } else {
+                $reason = 'Anda berada ' . round($distanceKm, 2) . ' km dari cafe (maksimal ' . ($geofenceRadiusKm * 1000) . ' m).';
+            }
+
+            http_response_code(403);
+            echo json_encode([
+                'status' => 'rejected',
+                'success' => false,
+                'activity_type' => 'checkin',
+                'distance_km' => $distanceKm !== null ? round($distanceKm, 3) : null,
+                'geofence_radius_km' => $geofenceRadiusKm,
+                'within_geofence' => $withinGeofence,
+                'verified' => false,
+                'persisted' => $persisted,
+                'message' => 'Check-in ditolak. ' . $reason,
+            ]);
+            exit();
+        }
+
         echo json_encode([
             'status' => 'ok',
+            'success' => true,
             'activity_type' => $activityType,
             'distance_km' => $distanceKm !== null ? round($distanceKm, 3) : null,
             'geofence_radius_km' => $geofenceRadiusKm,
             'within_geofence' => $withinGeofence,
+            'verified' => $verified,
             'persisted' => $persisted,
-            'message' => $activityType === 'checkin'
-                ? ($withinGeofence
-                    ? 'Check-in LBS terverifikasi! Anda berada di dalam radius geofence 500m.'
-                    : 'Check-in tercatat (jarak ' . ($distanceKm !== null ? round($distanceKm, 2) . ' km' : '-') . ' dari lokasi cafe).')
+            'message' => $isCheckin
+                ? 'Check-in LBS terverifikasi! Anda berada di dalam radius geofence 500m.'
                 : 'Aktivitas spasial tercatat.',
         ]);
         exit();

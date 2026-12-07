@@ -1,6 +1,7 @@
+<div class="cofi-page">
 <div class="title-container text-center mb-3">
-    <h1 class="brand-title" style="color: var(--ca-primary);">Geospatial Intelligence Hub</h1>
-    <p class="text-muted small mb-2">Analisis Spasial, Hotspot Kepadatan, Nearest-Neighbor, & Zona Peluang Ekspansi Cafe</p>
+    <h1 class="brand-title">Geospatial Intelligence Hub</h1>
+    <p class="cofi-page-subtitle">Analisis spasial, hotspot kepadatan, nearest-neighbor, dan zona peluang ekspansi cafe.</p>
     <hr class="divider-soft">
 </div>
 
@@ -8,42 +9,42 @@
     <!-- KPI Geospatial Intelligence Cards -->
     <div class="row g-3 mb-4">
         <div class="col-md-3 col-6">
-            <div class="card border-0 shadow-sm h-100 p-3">
-                <small class="text-muted fw-semibold">Total Geotagged Cafes</small>
-                <h2 class="fw-bold mb-0 mt-1" style="color: var(--ca-primary);" id="giTotalCafes">-</h2>
-                <small class="text-success">Titik koordinat valid</small>
+            <div class="gi-kpi cofi-card">
+                <span class="gi-kpi-label">Total Geotagged Cafes</span>
+                <strong class="gi-kpi-value" id="giTotalCafes">-</strong>
+                <span class="gi-kpi-note">Titik koordinat valid</span>
             </div>
         </div>
         <div class="col-md-3 col-6">
-            <div class="card border-0 shadow-sm h-100 p-3">
-                <small class="text-muted fw-semibold">Avg. Nearest Neighbor</small>
-                <h2 class="fw-bold mb-0 mt-1" style="color: #0d6efd;" id="giAvgNn">- km</h2>
-                <small class="text-muted">Rata-rata jarak antar cafe</small>
+            <div class="gi-kpi gi-kpi--olive cofi-card">
+                <span class="gi-kpi-label">Avg. Nearest Neighbor</span>
+                <strong class="gi-kpi-value" id="giAvgNn">- km</strong>
+                <span class="gi-kpi-note">Rata-rata jarak antar cafe</span>
             </div>
         </div>
         <div class="col-md-3 col-6">
-            <div class="card border-0 shadow-sm h-100 p-3">
-                <small class="text-muted fw-semibold">Geographic Centroid</small>
-                <h6 class="fw-bold mb-0 mt-2" id="giCentroid">-</h6>
-                <small class="text-muted">Pusat gravitasi spasial</small>
+            <div class="gi-kpi cofi-card">
+                <span class="gi-kpi-label">Geographic Centroid</span>
+                <strong class="gi-kpi-value" id="giCentroid" style="font-size: 1.15rem; line-height: 1.3;">-</strong>
+                <span class="gi-kpi-note">Pusat gravitasi spasial</span>
             </div>
         </div>
         <div class="col-md-3 col-6">
-            <div class="card border-0 shadow-sm h-100 p-3">
-                <small class="text-muted fw-semibold">LBS Activity Logs</small>
-                <h2 class="fw-bold mb-0 mt-1 text-warning" id="giActivityLogs">0</h2>
-                <small class="text-muted" id="giActivityDetail">Check-in & Rute</small>
+            <div class="gi-kpi gi-kpi--accent cofi-card">
+                <span class="gi-kpi-label">LBS Activity Logs</span>
+                <strong class="gi-kpi-value" id="giActivityLogs">0</strong>
+                <span class="gi-kpi-note" id="giActivityDetail">Check-in &amp; Rute</span>
             </div>
         </div>
     </div>
 
     <!-- Summary Alert + Export GeoJSON -->
-    <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 shadow-sm mb-4">
+    <div class="gi-insight cofi-card mb-4">
         <div>
-            <i class="bi bi-geo-alt-fill me-1"></i>
+            <i class="bi bi-geo-alt-fill text-cofi me-1"></i>
             <strong>Insight Spasial:</strong> <span id="giHotspotSummary">Memuat analisis spasial...</span>
         </div>
-        <a href="/api/geospatial_analytics.php?format=geojson" download="cofi_cafes.geojson" class="btn btn-sm btn-dark">
+        <a href="/api/geospatial_analytics.php?format=geojson" download="cofi_cafes.geojson" class="btn btn-sm btn-cofi-outline">
             <i class="bi bi-download"></i> Export RFC 7946 GeoJSON
         </a>
     </div>
@@ -51,51 +52,51 @@
     <!-- Interactive GI Map + Controls -->
     <div class="row g-4 mb-4">
         <div class="col-lg-8">
-            <div class="card border-0 shadow-sm overflow-hidden">
-                <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
-                    <strong><i class="bi bi-layers"></i> Peta Analisis Spasial (Grid Density, Convex Hull & Centroid)</strong>
-                    <div class="d-flex gap-3 small">
-                        <div class="form-check form-switch mb-0">
+            <div class="cofi-card overflow-hidden">
+                <div class="gi-map-header cofi-card-header">
+                    <strong><i class="bi bi-layers"></i> Peta Analisis Spasial (Grid Density, Convex Hull &amp; Centroid)</strong>
+                    <div class="d-flex flex-wrap gap-3 small">
+                        <div class="form-check form-switch gi-toggle">
                             <input class="form-check-input" type="checkbox" id="giToggleGrid" checked>
                             <label class="form-check-label" for="giToggleGrid">Grid Zona</label>
                         </div>
-                        <div class="form-check form-switch mb-0">
+                        <div class="form-check form-switch gi-toggle">
                             <input class="form-check-input" type="checkbox" id="giToggleHull" checked>
                             <label class="form-check-label" for="giToggleHull">Convex Hull</label>
                         </div>
-                        <div class="form-check form-switch mb-0">
+                        <div class="form-check form-switch gi-toggle">
                             <input class="form-check-input" type="checkbox" id="giToggleHeat">
                             <label class="form-check-label" for="giToggleHeat">Heatmap</label>
                         </div>
                     </div>
                 </div>
                 <div id="giMap" style="width: 100%; height: 460px;"></div>
-                <div class="card-footer bg-white small d-flex flex-wrap gap-3">
-                    <span><span class="badge" style="background:#dc3545;">&nbsp;&nbsp;</span> Hotspot (&ge;3 cafe)</span>
-                    <span><span class="badge" style="background:#0d6efd;">&nbsp;&nbsp;</span> Moderate (1-2 cafe)</span>
-                    <span><span class="badge" style="background:#198754;">&nbsp;&nbsp;</span> Underserved / Peluang (0 cafe)</span>
-                    <span><span class="badge" style="background:#fd7e14;">&nbsp;&nbsp;</span> Geographic Centroid</span>
+                <div class="gi-legend">
+                    <span><span class="gi-swatch" style="background:#a72703;"></span> Hotspot (&ge;3 cafe)</span>
+                    <span><span class="gi-swatch" style="background:#fcb53b;"></span> Moderate (1-2 cafe)</span>
+                    <span><span class="gi-swatch" style="background:#84994f;"></span> Underserved / Peluang (0 cafe)</span>
+                    <span><span class="gi-swatch" style="background:#c1785a;"></span> Geographic Centroid</span>
                 </div>
             </div>
         </div>
 
         <div class="col-lg-4">
             <!-- Nearest Neighbor Extremes -->
-            <div class="card border-0 shadow-sm p-3 mb-3">
-                <h6 class="fw-bold mb-2"><i class="bi bi-diagram-3"></i> Nearest-Neighbor Intelligence</h6>
-                <div class="mb-2 p-2 rounded bg-light small">
+            <div class="cofi-card p-3 mb-3">
+                <h6 class="cofi-section-title"><i class="bi bi-diagram-3"></i> Nearest-Neighbor Intelligence</h6>
+                <div class="cofi-subcard mb-2 small">
                     <div class="text-muted">Pasangan Terdekat (Kompetisi Tinggi):</div>
                     <strong id="giClosestPair">-</strong>
                 </div>
-                <div class="p-2 rounded bg-light small">
+                <div class="cofi-subcard small">
                     <div class="text-muted">Cafe Paling Terisolasi (Dominasi Lokal):</div>
                     <strong id="giMostIsolated">-</strong>
                 </div>
             </div>
 
             <!-- Category Distribution -->
-            <div class="card border-0 shadow-sm p-3">
-                <h6 class="fw-bold mb-2"><i class="bi bi-bar-chart"></i> Distribusi Kategori Spasial</h6>
+            <div class="cofi-card p-3">
+                <h6 class="cofi-section-title"><i class="bi bi-bar-chart"></i> Distribusi Kategori Spasial</h6>
                 <div id="giCategoryStats" class="d-flex flex-column gap-2 small">
                     <span class="text-muted">Memuat...</span>
                 </div>
@@ -104,11 +105,11 @@
     </div>
 
     <!-- Spatial Density Grid Table -->
-    <div class="card border-0 shadow-sm p-3">
-        <h6 class="fw-bold mb-3"><i class="bi bi-grid-3x3"></i> Matriks Zona Spasial (4x4 Spatial Grid)</h6>
+    <div class="cofi-card p-3">
+        <h6 class="cofi-section-title"><i class="bi bi-grid-3x3"></i> Matriks Zona Spasial (4x4 Spatial Grid)</h6>
         <div class="table-responsive">
-            <table class="table table-sm table-hover align-middle mb-0">
-                <thead class="table-light">
+            <table class="table cofi-table align-middle mb-0">
+                <thead>
                     <tr>
                         <th>Zona ID</th>
                         <th>Pusat Koordinat (Lat, Lng)</th>
@@ -124,13 +125,14 @@
         </div>
     </div>
 </div>
+</div>
 
 <script>
     mapboxgl.accessToken = '<?= $_ENV['MAPBOX_API'] ?? '' ?>';
 
     const giMap = new mapboxgl.Map({
         container: 'giMap',
-        style: 'mapbox://styles/mapbox/streets-v12',
+        style: 'mapbox://styles/orions175/cmhlpivkl002e01pg3mns63q9',
         center: [110.366857, -7.783231],
         zoom: 12.5
     });
@@ -167,7 +169,7 @@
                 catEl.innerHTML = a.category_stats.map(c => `
                     <div class="d-flex justify-content-between align-items-center border-bottom pb-1">
                         <span class="text-capitalize fw-semibold">${c.category}</span>
-                        <span><span class="badge bg-secondary">${c.count} cafe</span> <span class="text-warning">★ ${c.avg_rating}</span></span>
+                        <span><span class="badge cofi-badge cofi-badge-neutral">${c.count} cafe</span> <span class="gi-star">★ ${c.avg_rating}</span></span>
                     </div>
                 `).join('');
             } else {
@@ -180,10 +182,10 @@
             tbody.innerHTML = a.grid_zones.map(z => {
                 const minLng = z.bounds[0][0], minLat = z.bounds[0][1];
                 const maxLng = z.bounds[1][0], maxLat = z.bounds[1][1];
-                let color = '#198754';
-                let badgeClass = 'bg-success';
-                if (z.cafe_count >= 3) { color = '#dc3545'; badgeClass = 'bg-danger'; }
-                else if (z.cafe_count >= 1) { color = '#0d6efd'; badgeClass = 'bg-primary'; }
+                let color = '#84994f';
+                let badgeClass = 'badge cofi-badge cofi-badge-olive';
+                if (z.cafe_count >= 3) { color = '#a72703'; badgeClass = 'badge cofi-badge cofi-badge-danger'; }
+                else if (z.cafe_count >= 1) { color = '#fcb53b'; badgeClass = 'badge cofi-badge cofi-badge-accent'; }
 
                 gridFeatures.push({
                     type: 'Feature',
@@ -200,7 +202,7 @@
                         <td>${z.center_lat}, ${z.center_lng}</td>
                         <td>${z.cafe_count}</td>
                         <td>${z.avg_rating > 0 ? '★ ' + z.avg_rating : '-'}</td>
-                        <td><span class="badge ${badgeClass}">${z.status}</span></td>
+                        <td><span class="${badgeClass}">${z.status}</span></td>
                     </tr>
                 `;
             }).join('');
@@ -234,7 +236,7 @@
                 id: 'gi-hull-line',
                 type: 'line',
                 source: 'gi-hull',
-                paint: { 'line-color': '#305669', 'line-width': 2.5, 'line-dasharray': [3, 2] }
+                paint: { 'line-color': '#63753a', 'line-width': 2.5, 'line-dasharray': [3, 2] }
             });
 
             // Cafe Points & Heatmap
@@ -244,7 +246,19 @@
                 type: 'heatmap',
                 source: 'gi-cafes',
                 layout: { visibility: 'none' },
-                paint: { 'heatmap-intensity': 1.3, 'heatmap-radius': 35, 'heatmap-opacity': 0.8 }
+                paint: {
+                    'heatmap-intensity': 1.3,
+                    'heatmap-radius': 35,
+                    'heatmap-opacity': 0.8,
+                    'heatmap-color': [
+                        'interpolate', ['linear'], ['heatmap-density'],
+                        0, 'rgba(252, 181, 59, 0)',
+                        0.25, 'rgba(252, 181, 59, 0.45)',
+                        0.5, '#fcb53b',
+                        0.75, '#c1785a',
+                        1, '#a72703'
+                    ]
+                }
             });
             giMap.addLayer({
                 id: 'gi-points',
@@ -252,7 +266,7 @@
                 source: 'gi-cafes',
                 paint: {
                     'circle-radius': 7,
-                    'circle-color': '#305669',
+                    'circle-color': '#c1785a',
                     'circle-stroke-width': 2,
                     'circle-stroke-color': '#fff'
                 }
@@ -268,7 +282,7 @@
 
             // Centroid Marker
             if (a.centroid) {
-                new mapboxgl.Marker({ color: '#fd7e14' })
+                new mapboxgl.Marker({ color: '#c1785a' })
                     .setLngLat([a.centroid.lng, a.centroid.lat])
                     .setPopup(new mapboxgl.Popup().setHTML('<strong>Geographic Centroid</strong><br>Pusat Spasial Seluruh Cafe'))
                     .addTo(giMap);

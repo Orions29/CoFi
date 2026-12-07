@@ -31,13 +31,14 @@ $pageTitle = "Laman User";
         left: 50%;
         transform: translateX(-50%);
         z-index: 1035;
-        background: rgba(48, 86, 105, 0.9);
+        background: rgba(166, 95, 65, 0.94);
         color: #fff;
         border: none;
         border-radius: 999px;
         padding: 4px 14px;
         font-size: 0.78rem;
-        font-family: 'Segoe UI', sans-serif;
+        font-family: 'Homenaje', 'Segoe UI', sans-serif;
+        letter-spacing: 0.02em;
         box-shadow: 0 3px 10px rgba(0,0,0,0.2);
         cursor: pointer;
         opacity: 0;
@@ -51,11 +52,16 @@ $pageTitle = "Laman User";
     body:not(.themap-body) {
         padding-top: 135px;
     }
+    @media (max-width: 768px) {
+        body:not(.themap-body) {
+            padding-top: 118px;
+        }
+    }
 </style>
 <button type="button" id="smartHeaderTrigger" title="Tampilkan Menu">
     <i class="bi bi-chevron-down"></i> Menu CoFi
 </button>
-<header class="dashboard-header" id="smartDashboardHeader">
+<header class="dashboard-header user-dashboard-header" id="smartDashboardHeader">
     <div class="container-header">
         <div class="page-title-wrapper">
             <a href="/dashboard" style="color: white; text-decoration:none;">

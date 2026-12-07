@@ -50,12 +50,12 @@
         width: 315px;
         max-width: calc(100vw - 32px);
         overflow: hidden;
-        background: rgba(255, 255, 255, 0.96);
-        backdrop-filter: blur(10px);
-        border-radius: 14px;
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
-        border: 1px solid rgba(48, 86, 105, 0.18);
-        font-family: 'Segoe UI', system-ui, sans-serif;
+        background: var(--ca-surface);
+        backdrop-filter: none;
+        border-radius: var(--ca-radius);
+        box-shadow: var(--ca-shadow);
+        border: 1px solid var(--ca-primary-line);
+        font-family: var(--ca-font-body);
         transition: top 0.28s ease;
     }
     body.header-hidden .lbs-panel {
@@ -68,7 +68,7 @@
         margin-top: 16px !important;
     }
     .lbs-panel-header {
-        background: #305669;
+        background: var(--ca-primary-strong);
         color: #fff;
         padding: 10px 14px;
         border-radius: 13px 13px 0 0;
@@ -77,6 +77,7 @@
         justify-content: space-between;
         cursor: pointer;
         user-select: none;
+        font-family: var(--ca-font-display);
     }
     .lbs-panel.collapsed .lbs-panel-header {
         border-radius: 13px;
@@ -90,19 +91,19 @@
     }
     #cafeSidebar {
         z-index: 1060 !important;
-        font-family: 'Segoe UI', system-ui, sans-serif;
+        font-family: var(--ca-font-body);
     }
     .lbs-cafe-item {
         padding: 8px 10px;
         border-radius: 8px;
-        border: 1px solid #e9ecef;
+        border: 1px solid rgba(193, 120, 90, 0.16);
         cursor: pointer;
         transition: all 0.15s ease;
-        background: #fff;
+        background: var(--ca-surface);
     }
     .lbs-cafe-item:hover {
-        border-color: #305669;
-        background: #f4f8fa;
+        border-color: var(--ca-primary);
+        background: var(--ca-primary-soft);
     }
     .route-banner {
         position: absolute;
@@ -110,7 +111,7 @@
         left: 50%;
         transform: translateX(-50%);
         z-index: 10;
-        background: rgba(48, 86, 105, 0.96);
+        background: var(--ca-primary-strong);
         color: #fff;
         padding: 10px 18px;
         border-radius: 999px;
@@ -119,18 +120,19 @@
         align-items: center;
         gap: 14px;
         font-size: 0.9rem;
+        font-family: var(--ca-font-body);
     }
     .user-pulse-marker {
         width: 18px;
         height: 18px;
         border-radius: 50%;
-        background: #0d6efd;
+        background: var(--ca-accent);
         border: 3px solid #fff;
-        box-shadow: 0 0 0 6px rgba(13, 110, 253, 0.28);
+        box-shadow: 0 0 0 6px rgba(252, 181, 59, 0.3);
     }
 </style>
 
-<div class="main-container themap">
+<div class="main-container themap cofi-page">
     <!-- Container Buat Map Sangat Penting -->
     <div id="map"></div>
 
@@ -139,7 +141,7 @@
         <div class="lbs-panel-header">
             <div class="d-flex align-items-center gap-2">
                 <span class="material-symbols-outlined" style="font-size: 1.3rem;">my_location</span>
-                <strong style="font-size: 0.95rem;">LBS & Geo-Finder</strong>
+                <strong>LBS &amp; Geo-Finder</strong>
             </div>
             <button class="btn btn-sm btn-outline-light py-0 px-2" id="toggleLbsPanel" type="button" title="Minimize/Expand">
                 <i class="bi bi-chevron-up" id="toggleLbsIcon"></i>
@@ -151,13 +153,13 @@
             <div class="mb-2">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <small class="text-muted fw-semibold">Lokasi Referensi Anda</small>
-                    <span class="badge bg-secondary" id="userCoordsBadge" style="font-size: 0.7rem;">Default (Jogja)</span>
+                    <span class="badge cofi-badge cofi-badge-neutral" id="userCoordsBadge">Default (Jogja)</span>
                 </div>
                 <div class="d-flex gap-2 mb-1">
-                    <button type="button" id="btnUseGps" class="btn btn-sm flex-fill" style="background-color: #0d6efd; color: #fff; border: none; font-weight: 600;">
+                    <button type="button" id="btnUseGps" class="btn btn-sm flex-fill btn-cofi-primary">
                         <i class="bi bi-crosshair"></i> GPS Saya
                     </button>
-                    <button type="button" id="btnPickOnMap" class="btn btn-sm flex-fill" style="background-color: #fff; color: #305669; border: 1px solid #305669; font-weight: 600;">
+                    <button type="button" id="btnPickOnMap" class="btn btn-sm flex-fill btn-cofi-outline">
                         <i class="bi bi-pin-map"></i> Pin di Peta
                     </button>
                 </div>
@@ -165,7 +167,7 @@
                     <input class="form-check-input" type="checkbox" id="toggleAutoGps" checked>
                     <label class="form-check-label text-muted" for="toggleAutoGps" style="font-size: 0.75rem;">Auto-update GPS terkini</label>
                 </div>
-                <small id="pickMapHint" class="text-primary d-none mt-1" style="font-size: 0.75rem;">
+                <small id="pickMapHint" class="text-cofi d-none mt-1" style="font-size: 0.75rem;">
                     Klik titik mana saja di peta untuk set lokasi Anda...
                 </small>
             </div>
@@ -173,7 +175,7 @@
             <!-- Radius Buffer Filter -->
             <div class="mb-2">
                 <label class="form-label small fw-semibold mb-1" for="radiusSelect">
-                    Radius Pencarian (Buffer): <span id="radiusLabel" class="text-primary">Semua</span>
+                    Radius Pencarian (Buffer): <span id="radiusLabel" class="text-cofi">Semua</span>
                 </label>
                 <select id="radiusSelect" class="form-select form-select-sm">
                     <option value="0" selected>Semua Jarak</option>
@@ -221,7 +223,7 @@
             </div>
 
             <!-- Geospatial Layer Toggles -->
-            <div class="mb-3 p-2 rounded bg-light border">
+            <div class="mb-3 p-2 cofi-subcard">
                 <small class="fw-semibold d-block mb-1 text-dark">Layer Geospatial Intelligence</small>
                 <div class="form-check form-switch mb-1">
                     <input class="form-check-input" type="checkbox" id="toggleHeatmap">
@@ -255,7 +257,7 @@
 
     <!-- Offcanvas Sidebar Detail Cafe + LBS Navigation + Check-in -->
     <div class="offcanvas offcanvas-end" tabindex="-1" id="cafeSidebar" aria-labelledby="cafeSidebarLabel" style="width: 410px;">
-        <div class="offcanvas-header border-bottom" style="background-color: #305669; color: #fff;">
+        <div class="offcanvas-header cofi-panel-header border-bottom">
             <h5 class="offcanvas-title fw-bold mb-0" id="sidebarName">Loading...</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
@@ -264,7 +266,7 @@
 
             <div class="p-3">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <div class="badge bg-warning text-dark fs-6 d-flex align-items-center">
+                    <div class="badge cofi-badge cofi-badge-accent fs-6 d-flex align-items-center">
                         <span class="material-symbols-outlined" style="margin-right: 3px;">coffee</span>
                         <span id="sidebarRating">0.0</span>
                     </div>
@@ -272,7 +274,7 @@
                 </div>
 
                 <!-- LBS Proximity Metrics Card -->
-                <div id="sidebarLbsBox" class="p-2 mb-3 rounded border bg-light small">
+                <div id="sidebarLbsBox" class="p-2 mb-3 cofi-subcard small">
                     <div class="d-flex justify-content-between">
                         <span><strong>Jarak:</strong> <span id="sidebarDistance">-</span></span>
                         <span><strong>Arah:</strong> <span id="sidebarDirection">-</span></span>
@@ -283,7 +285,7 @@
                     </div>
                     <div class="d-flex justify-content-between align-items-center mt-1 pt-1 border-top">
                         <span><strong>Harga:</strong> <span id="sidebarPriceRange">-</span></span>
-                        <span class="badge bg-success" id="sidebarSmartScore">Skor -</span>
+                        <span class="badge cofi-badge cofi-badge-olive" id="sidebarSmartScore">Skor -</span>
                     </div>
                 </div>
 
@@ -295,22 +297,22 @@
                 <!-- In-App LBS Routing & Check-in -->
                 <div class="d-grid gap-2 mb-2">
                     <div class="d-flex gap-2">
-                        <button type="button" id="btnRouteDrive" class="btn btn-sm flex-fill" style="background-color: #0d6efd; color: #fff; border: none; font-weight: 600;">
+                        <button type="button" id="btnRouteDrive" class="btn btn-sm flex-fill btn-cofi-primary">
                             <i class="bi bi-sign-turn-right"></i> Rute Berkendara
                         </button>
-                        <button type="button" id="btnRouteWalk" class="btn btn-sm flex-fill" style="background-color: #ffffff; color: #0d6efd !important; border: 1px solid #0d6efd; font-weight: 600;">
+                        <button type="button" id="btnRouteWalk" class="btn btn-sm flex-fill btn-cofi-outline">
                             <i class="bi bi-person-walking"></i> Jalan Kaki
                         </button>
                     </div>
-                    <button type="button" id="btnLbsCheckin" class="btn btn-sm" style="background-color: #198754; color: #fff; border: none; font-weight: 600;">
+                    <button type="button" id="btnLbsCheckin" class="btn btn-sm btn-cofi-secondary">
                         <i class="bi bi-geo-check"></i> LBS Check-In (Geofence 500m)
                     </button>
                     <div id="checkinFeedback" class="small d-none alert py-2 mb-0"></div>
                 </div>
 
                 <div class="d-grid gap-2">
-                    <a id="btnFullDetail" href="#" class="btn btn-sm" style="background-color: #305669; color: #fff; border: none; font-weight: 600;">Lihat Halaman Full</a>
-                    <a id="btnMaps" href="#" target="_blank" class="btn btn-sm" style="background-color: #f8f9fa; color: #212529 !important; border: 1px solid #ced4da; font-weight: 600;">
+                    <a id="btnFullDetail" href="#" class="btn btn-sm btn-cofi-primary">Lihat Halaman Full</a>
+                    <a id="btnMaps" href="#" target="_blank" class="btn btn-sm btn-cofi-ghost">
                         <i class="bi bi-map"></i> Buka di Google Maps
                     </a>
                 </div>
@@ -323,6 +325,7 @@
         mapboxgl.accessToken = '<?= htmlspecialchars($_ENV['MAPBOX_API'] ?? getenv('MAPBOX_API') ?: '', ENT_QUOTES, 'UTF-8') ?>';
 
         const DEFAULT_CENTER = [110.366857, -7.783231]; // Yogyakarta
+        const CHECKIN_RADIUS_KM = 0.5; // Geofence 500m
         let userLocation = { lng: DEFAULT_CENTER[0], lat: DEFAULT_CENTER[1], isGps: false };
         let pickLocationMode = false;
         let activeMarkers = [];
@@ -400,7 +403,61 @@
             badge.innerText = userLocation.isGps
                 ? `GPS: ${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}`
                 : `Pin: ${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}`;
-            badge.className = userLocation.isGps ? 'badge bg-success' : 'badge bg-info text-dark';
+            badge.className = userLocation.isGps ? 'badge cofi-badge cofi-badge-olive' : 'badge cofi-badge cofi-badge-accent';
+
+            // Perbarui status tombol check-in bila sidebar cafe sedang terbuka
+            refreshCheckinState();
+        }
+
+        // Hitung jarak live dari lokasi user ke cafe yang sedang dibuka di sidebar
+        function getCurrentCafeDistanceKm() {
+            const cafe = window.cafesData[currentSidebarCafeId];
+            if (!cafe || !cafe.lat || !cafe.lng) return null;
+            if (typeof turf !== 'undefined') {
+                return turf.distance(
+                    [userLocation.lng, userLocation.lat],
+                    [cafe.lng, cafe.lat],
+                    { units: 'kilometers' }
+                );
+            }
+            return (cafe.distance_km !== undefined && cafe.distance_km !== null) ? parseFloat(cafe.distance_km) : null;
+        }
+
+        // Sinkronkan status & pesan tombol check-in berdasarkan jarak + sumber lokasi
+        function refreshCheckinState() {
+            const btn = document.getElementById('btnLbsCheckin');
+            const fb = document.getElementById('checkinFeedback');
+            if (!btn || !fb || !currentSidebarCafeId) return;
+
+            const distanceKm = getCurrentCafeDistanceKm();
+            const tooFar = distanceKm === null || distanceKm > CHECKIN_RADIUS_KM;
+            const notGps = !userLocation.isGps;
+
+            // Check-in hanya diizinkan jika dalam radius dan lokasi berasal dari GPS
+            btn.disabled = tooFar || notGps;
+            btn.style.opacity = btn.disabled ? '0.55' : '1';
+            btn.style.cursor = btn.disabled ? 'not-allowed' : 'pointer';
+
+            // Jangan hapus pesan sukses yang baru muncul selama masih valid
+            if (!tooFar && !notGps) {
+                if (!fb.classList.contains('alert-success')) {
+                    fb.classList.add('d-none');
+                }
+                return;
+            }
+
+            fb.classList.remove('alert-success');
+            if (tooFar) {
+                fb.classList.remove('d-none', 'alert-warning');
+                fb.classList.add('alert-warning');
+                fb.innerText = distanceKm === null
+                    ? 'Jarak ke cafe belum diketahui. Aktifkan GPS terlebih dahulu.'
+                    : `Anda ${distanceKm.toFixed(2)} km dari cafe. Check-in hanya bisa dalam radius ${CHECKIN_RADIUS_KM * 1000} m.`;
+            } else if (notGps) {
+                fb.classList.remove('d-none', 'alert-warning');
+                fb.classList.add('alert-warning');
+                fb.innerText = 'Lokasi Anda berasal dari pin/default, bukan GPS. Tekan "Gunakan GPS" untuk check-in.';
+            }
         }
 
         function drawRadiusBuffer(radiusKm) {
@@ -464,7 +521,7 @@
 
             listEl.innerHTML = cafes.slice(0, 5).map(c => {
                 const scoreBadge = c.smart_score !== undefined
-                    ? `<span class="badge bg-success" style="font-size:0.68rem;">Skor ${c.smart_score}</span>`
+                    ? `<span class="badge cofi-badge cofi-badge-olive" style="font-size:0.68rem;">Skor ${c.smart_score}</span>`
                     : '';
                 const priceLabel = c.price_avg > 0 ? formatRupiahShort(c.price_avg) : '-';
                 return `
@@ -473,7 +530,7 @@
                             <strong class="small text-dark">${c.name}</strong>
                             <div class="d-flex gap-1 flex-shrink-0">
                                 ${scoreBadge}
-                                <span class="badge bg-primary" style="font-size:0.68rem;">${c.distance_km ?? '-'} km</span>
+                                <span class="badge cofi-badge cofi-badge-accent" style="font-size:0.68rem;">${c.distance_km ?? '-'} km</span>
                             </div>
                         </div>
                         <div class="d-flex justify-content-between text-muted mt-1" style="font-size: 0.74rem;">
@@ -490,7 +547,7 @@
             if (!cafe) return;
             map.flyTo({
                 center: [cafe.lng, cafe.lat],
-                zoom: 50,
+                zoom: 20,
                 pitch: 60,
                 bearing: map.getBearing(),
                 duration: 1000
@@ -534,7 +591,7 @@
                             echo str_replace(["\r", "\n"], '', $content);
                         ?>`;
 
-                        const marker = new mapboxgl.Marker({ color: '#305669' })
+                        const marker = new mapboxgl.Marker({ color: '#c1785a' })
                             .setLngLat([cafe.lng, cafe.lat])
                             .setPopup(new mapboxgl.Popup({ offset: 25 }).setHTML(popupHTML))
                             .addTo(map);
@@ -678,6 +735,7 @@
                 scoreEl.innerText = 'Skor -';
             }
             document.getElementById('checkinFeedback').classList.add('d-none');
+            refreshCheckinState();
 
             document.getElementById('btnFullDetail').href = `user/catalouge?searchKey=${encodeURIComponent(cafe.name)}`;
             document.getElementById('btnMaps').href = `https://www.google.com/maps/dir/?api=1&origin=${userLocation.lat},${userLocation.lng}&destination=${cafe.lat},${cafe.lng}`;
@@ -708,8 +766,8 @@
                         alamat = f.properties.full_address || f.properties.place_formatted;
                     }
                     descEl.innerHTML = `
-                        <div style="margin-bottom: 12px; padding: 10px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
-                            <strong style="color: #305669;"><i class="bi bi-geo-alt"></i> Alamat (Geocode):</strong><br>
+                        <div class="cofi-subcard mb-3">
+                            <strong class="text-cofi"><i class="bi bi-geo-alt"></i> Alamat (Geocode):</strong><br>
                             <span style="font-size: 0.88rem;">${alamat}</span>
                         </div>
                         ${cafe.desc}
@@ -728,7 +786,7 @@
             // Animasi pembuka: zoom + tilt ke tampilan 3D
             map.flyTo({
                 center: DEFAULT_CENTER,
-                zoom: 16.84,
+                zoom: 17,
                 bearing: -140.30,
                 pitch: 70.59,
                 duration: 3000
@@ -743,13 +801,13 @@
                 id: 'lbs-radius-fill',
                 type: 'fill',
                 source: 'lbs-radius-source',
-                paint: { 'fill-color': '#0d6efd', 'fill-opacity': 0.12 }
+                paint: { 'fill-color': '#c1785a', 'fill-opacity': 0.12 }
             });
             map.addLayer({
                 id: 'lbs-radius-outline',
                 type: 'line',
                 source: 'lbs-radius-source',
-                paint: { 'line-color': '#0d6efd', 'line-width': 2, 'line-dasharray': [2, 2] }
+                paint: { 'line-color': '#c1785a', 'line-width': 2, 'line-dasharray': [2, 2] }
             });
 
             // GeoJSON Source & Layer for Route Polyline
@@ -762,7 +820,7 @@
                 type: 'line',
                 source: 'lbs-route-source',
                 layout: { 'line-join': 'round', 'line-cap': 'round' },
-                paint: { 'line-color': '#ff6b35', 'line-width': 5, 'line-opacity': 0.9 }
+                paint: { 'line-color': '#63753a', 'line-width': 5, 'line-opacity': 0.9 }
             });
 
             // GeoJSON Source & Layer for Density Heatmap (Geospatial Intelligence)
@@ -779,7 +837,15 @@
                     'heatmap-weight': ['interpolate', ['linear'], ['get', 'rating'], 0, 0.2, 5, 1],
                     'heatmap-intensity': 1.2,
                     'heatmap-radius': 35,
-                    'heatmap-opacity': 0.75
+                    'heatmap-opacity': 0.75,
+                    'heatmap-color': [
+                        'interpolate', ['linear'], ['heatmap-density'],
+                        0, 'rgba(252, 181, 59, 0)',
+                        0.25, 'rgba(252, 181, 59, 0.45)',
+                        0.5, '#fcb53b',
+                        0.75, '#c1785a',
+                        1, '#a72703'
+                    ]
                 }
             });
 
@@ -929,6 +995,26 @@
         document.getElementById('btnLbsCheckin').addEventListener('click', async () => {
             if (!currentSidebarCafeId) return;
             const fb = document.getElementById('checkinFeedback');
+            const btn = document.getElementById('btnLbsCheckin');
+
+            // Guard klien: tolak sebelum request bila di luar radius atau bukan GPS
+            const distanceKm = getCurrentCafeDistanceKm();
+            if (distanceKm === null || distanceKm > CHECKIN_RADIUS_KM) {
+                fb.classList.remove('d-none', 'alert-success');
+                fb.classList.add('alert-warning');
+                fb.innerText = distanceKm === null
+                    ? 'Lokasi Anda belum diketahui. Aktifkan GPS terlebih dahulu.'
+                    : `Check-in ditolak. Anda ${distanceKm.toFixed(2)} km dari cafe (maksimal ${CHECKIN_RADIUS_KM * 1000} m).`;
+                return;
+            }
+            if (!userLocation.isGps) {
+                fb.classList.remove('d-none', 'alert-success');
+                fb.classList.add('alert-warning');
+                fb.innerText = 'Check-in ditolak. Aktifkan GPS (bukan pin/default) untuk verifikasi lokasi.';
+                return;
+            }
+
+            btn.disabled = true;
             try {
                 const res = await fetch('/api/geospatial_analytics.php', {
                     method: 'POST',
@@ -937,17 +1023,21 @@
                         activity_type: 'checkin',
                         cafe_id: currentSidebarCafeId,
                         user_lat: userLocation.lat,
-                        user_lng: userLocation.lng
+                        user_lng: userLocation.lng,
+                        is_gps: userLocation.isGps
                     })
                 });
                 const data = await res.json();
                 fb.classList.remove('d-none', 'alert-success', 'alert-warning');
-                fb.classList.add(data.within_geofence ? 'alert-success' : 'alert-warning');
-                fb.innerText = data.message || 'Check-in selesai.';
+                const ok = res.ok && data.success !== false && data.within_geofence === true;
+                fb.classList.add(ok ? 'alert-success' : 'alert-warning');
+                fb.innerText = data.message || (ok ? 'Check-in selesai.' : 'Check-in ditolak.');
             } catch (err) {
-                fb.classList.remove('d-none');
+                fb.classList.remove('d-none', 'alert-success');
                 fb.classList.add('alert-warning');
                 fb.innerText = 'Gagal melakukan check-in LBS.';
+            } finally {
+                refreshCheckinState();
             }
         });
     </script>

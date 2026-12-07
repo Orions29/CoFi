@@ -30,7 +30,7 @@ $catStmt = $sqlConn->prepare("SELECT category_name FROM cafe_categories WHERE ca
 function renderCoffeeRating($rating, $max = 5)
 {
     $rating = (float) $rating;
-    $html = "<div class='coffee-rating' style='color: #fcb53b;'>";
+    $html = "<div class='coffee-rating'>";
     for ($i = 1; $i <= $max; $i++) {
         $icon = "coffee";
         $style = $i <= $rating ? "font-variation-settings: 'FILL' 1;" : "opacity: 0.4;";
@@ -41,36 +41,38 @@ function renderCoffeeRating($rating, $max = 5)
 }
 ?>
 
-<div class="title-container text-center mb-3">
-    <h1 class="brand-title" style="color: var(--ca-primary);">Cafe Catalogue</h1>
-    <hr class="divider-soft">
-</div>
-<div class="main-container user">
+<div class="cofi-page">
+    <div class="title-container text-center mb-3">
+        <h1 class="brand-title">Cafe Catalogue</h1>
+        <p class="cofi-page-subtitle">Temukan ruang ngopi yang paling pas — cari, filter, atau urutkan dari lokasi terdekat.</p>
+        <hr class="divider-soft">
+    </div>
+    <div class="main-container user">
     <div class="row pb-3">
         <div class="col-md-3 filter-container-wrapper">
-            <div class="filter-container card p-4  border-0 shadow-sm">
-                <h3 style="font-family: 'Homenaje'; color: var(--ca-primary);"><i class="bi bi-search"></i> Find Cafe</h3>
+            <div class="filter-container cofi-card p-4">
+                <h3 class="cofi-section-title"><i class="bi bi-search"></i> Find Cafe</h3>
                 <div class="mb-4">
                     <!-- Ini Searchnya Dikendaliin di Javascript -->
-                    <input type="text" id="searchInput" class="form-control" placeholder="Type cafe name..." style="font-family: 'Segoe UI';" value="<?= htmlspecialchars($searchKey, ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="text" id="searchInput" class="form-control" placeholder="Type cafe name..." value="<?= htmlspecialchars($searchKey, ENT_QUOTES, 'UTF-8') ?>">
                 </div>
 
-                <h3 style="font-family: 'Homenaje'; color: var(--ca-primary);"><i class="bi bi-geo-alt"></i> Location-Based Service</h3>
+                <h3 class="cofi-section-title"><i class="bi bi-geo-alt"></i> Location-Based Service</h3>
                 <div class="mb-4 d-grid gap-2">
-                    <button type="button" id="btnSortNearest" class="btn btn-sm btn-primary text-start">
+                    <button type="button" id="btnSortNearest" class="btn btn-sm btn-cofi-primary text-start w-100">
                         <i class="bi bi-crosshair"></i> Urutkan Terdekat (LBS)
                     </button>
                     <small id="lbsCatalogStatus" class="text-muted" style="font-size: 0.78rem;">Klik untuk hitung jarak dari lokasi Anda</small>
                 </div>
 
-                <h3 style="font-family: 'Homenaje'; color: var(--ca-primary);"><i class="bi bi-tags"></i> Filter by Category</h3>
+                <h3 class="cofi-section-title"><i class="bi bi-tags"></i> Filter by Category</h3>
                 <div class="d-flex flex-column gap-2" id="filterContainer">
-                    <button class="btn filter-btn active text-start" data-filter="all" style="background-color: var(--ca-primary); color: white;border: 1px solid var(--ca-primary);">
+                    <button class="btn filter-btn active text-start" data-filter="all">
                         All Categories
                     </button>
 
                     <?php foreach ($availableCategories as $key => $data): ?>
-                        <button class="btn filter-btn text-start btn-outline-secondary" data-filter="<?= $key ?>" style="border: 1px solid var(--ca-primary);">
+                        <button class="btn filter-btn text-start" data-filter="<?= $key ?>">
                             <?= $data['icon'] . " " . $data['label'] ?>
                         </button>
                     <?php endforeach; ?>
@@ -153,7 +155,7 @@ function renderCoffeeRating($rating, $max = 5)
 
                                 <div class="cafe-location">
                                     <i class="bi bi-geo-alt-fill"></i> <?= $cafe['latitude'] ?>, <?= $cafe['longitude'] ?>
-                                    <span class="badge bg-info text-dark ms-2 lbs-distance-badge d-none"></span>
+                                    <span class="badge cofi-badge-accent ms-2 lbs-distance-badge d-none"></span>
                                 </div>
                                 <div class="cafe-desc-container">
                                     <p class="cafe-desc"><?= nl2br($deskripsi) ?></p>
@@ -181,7 +183,7 @@ function renderCoffeeRating($rating, $max = 5)
                                 <?php endif; ?>
 
                                 <div class="action-buttons mt-2">
-                                    <a href="/dashboard?cafe_id=<?= $id ?>" class="btn btn-sm" style="background-color: #305669; color: #fff; font-weight: 600;">
+                                    <a href="/dashboard?cafe_id=<?= $id ?>" class="btn btn-sm btn-cofi-primary">
                                         <i class="bi bi-geo-alt"></i> Lihat di Peta & Detail
                                     </a>
                                 </div>
@@ -196,6 +198,7 @@ function renderCoffeeRating($rating, $max = 5)
                 </div>
             </div>
         </div>
+    </div>
     </div>
 </div>
 
@@ -234,14 +237,8 @@ function renderCoffeeRating($rating, $max = 5)
 
         filterBtns.forEach(btn => {
             btn.addEventListener("click", function() {
-                filterBtns.forEach(b => {
-                    b.classList.remove("active");
-                    b.style.backgroundColor = "transparent";
-                    b.style.color = "var(--ca-black)";
-                });
+                filterBtns.forEach(b => b.classList.remove("active"));
                 this.classList.add("active");
-                this.style.backgroundColor = "var(--ca-primary)";
-                this.style.color = "white";
                 filterCafes();
             });
         });

@@ -69,7 +69,7 @@ unset($_SESSION['login_token']);
                     <a href="/login">
                         I Have Account Sir
                     </a>
-                    <button class="btn btn-success btn-submit regis" type="submit">
+                    <button class="btn btn-submit regis" type="submit">
                         Register
                     </button>
                 </div>

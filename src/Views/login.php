@@ -47,7 +47,7 @@ unset($_SESSION['regis_token']);
                         <a href="/register">
                             Dont Have ACC
                         </a>
-                        <button class="btn btn-success btn-submit" type="submit">
+                        <button class="btn btn-submit" type="submit">
                             Login
                         </button>
                     </div>
